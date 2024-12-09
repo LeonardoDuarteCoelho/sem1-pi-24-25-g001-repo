@@ -64,3 +64,38 @@ Thumbs.db
 *.old
 *.orig
 *.rej
+
+# Diretórios gerados pelo IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# Logs e diretórios temporários do sistema
+/logs/
+*.log
+*.tmp
+*.temp
+
+# Arquivos de build e saída
+/target/
+/out/
+
+# Configurações específicas do Maven
+.mvn/
+.settings.xml
+
+# Dependências locais
+*.jar
+*.war
+*.ear
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configurações específicas do IntelliJ
+*.idea/
+*.class
+*.swp
+*.swo
