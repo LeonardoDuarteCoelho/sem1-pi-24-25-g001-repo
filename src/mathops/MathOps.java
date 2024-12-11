@@ -7,28 +7,21 @@ package mathops;
 /// `.transposeVector()` - Receive a vector and return the transposed vector of said vector
 public class MathOps {
     public static void main(String[] args) {
-        // Matrizes de exemplo
-        int[][] matrix1 = {
-                {1, 2},
-                {3, 4}
+        int[] testVector = {1, 2, 3};
+        int[][] testM1 = {
+            {1, 5, 2, 2, 0},
         };
-        int[][] matrix2 = {
-                {1, 5},
-                {2, 4},
+        int[][] testM2 = {
+            {1, 2, 3},
+            {0, 4, 5},
+            {8, 9, 0},
+            {0, 2, 0},
+            {3, 1, 7}
         };
-
-        // Chamar o método para somar as matrizes
-        int[][] resultado = MatrixSubtraction(matrix1, matrix2);
-
-        // Exibir o resultado da soma
-        System.out.println("Resultado da subtração:");
-        for (int[] linha : resultado) {
-            for (int elemento : linha) {
-                System.out.print(elemento + " ");
-            }
-            System.out.println();
-        }
+        printMatrix(multiplyMatrices(testM1, testM2));
     }
+
+    /// Receive a matrix as a parameter and returns the transposed matrix.
     public static int[][] transposeMatrix(int[][] matrix) {
         int rows = matrix.length;
         int cols = matrix[0].length;
