@@ -5,7 +5,7 @@ import java.io.FileNotFoundException;
 import java.util.Arrays;
 import java.util.Scanner;
 
-public class SimetricMatrixDecomposer {
+public class SymmetricMatrixDecomposer {
     public static void main(String[] args) throws FileNotFoundException {
         int[][] mainMatrix = inputMatriz();
         System.out.println("mainMatrix = " + Arrays.deepToString(mainMatrix));
