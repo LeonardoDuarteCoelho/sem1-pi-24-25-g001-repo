@@ -30,3 +30,4 @@ bin/
 src/tester/Main.java
 *.xml
 src/tester/Main.java
+/src/tester
