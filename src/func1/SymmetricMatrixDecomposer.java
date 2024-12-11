@@ -7,11 +7,11 @@ import java.util.Scanner;
 
 public class SymmetricMatrixDecomposer {
     public static void main(String[] args) throws FileNotFoundException {
-        int[][] mainMatrix = inputMatriz();
+        int[][] mainMatrix = inputMatrix();
         System.out.println("mainMatrix = " + Arrays.deepToString(mainMatrix));
     }
 
-    private static int[][] inputMatriz() throws FileNotFoundException {
+    public static int[][] inputMatrix() throws FileNotFoundException {
         String csvFile = csvFileReader();
         String[] lines = csvFile.split("\n");
         int[][] mainMatrix = matrixFormater(lines);
