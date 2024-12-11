@@ -29,3 +29,4 @@ bin/
 .DS_Store
 src/tester/Main.java
 *.xml
+src/tester/Main.java
