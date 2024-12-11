@@ -73,4 +73,35 @@ public class MathOps {
         }
         System.out.println();
     }
+
+    public static int[][] AddMatrix(int[][] matrix1, int[][] matrix2) {
+        // check if the matrices have the same dimensions
+        if (matrix1.length != matrix2.length || matrix1[0].length != matrix2[0].length){
+            throw new IllegalArgumentException ("The matrices have different dimensions");
+        }
+        int rows = matrix1.length;
+        int cols = matrix1[0].length;
+        int[][] sum = new int[rows][cols];
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                sum[i][j] = matrix1[i][j] + matrix2[i][j];
+            }
+        }
+        return sum;
+    }
+
+    public static int[][] MatrixSubtraction(int[][] matrix1, int[][] matrix2) {
+        if (matrix1.length != matrix2.length || matrix1[0].length != matrix2[0].length){
+            throw new IllegalArgumentException ("The matrices have different dimensions");
+        }
+        int rows = matrix1.length;
+        int cols = matrix1[0].length;
+        int[][] subtraction = new int[rows][cols];
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                subtraction[i][j] = matrix1[i][j] - matrix2[i][j];
+            }
+        }
+        return subtraction;
+    }
 }
