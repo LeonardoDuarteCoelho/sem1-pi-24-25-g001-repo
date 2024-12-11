@@ -7,11 +7,11 @@ package mathops;
 /// `.transposeVector()` - Receive a vector and return the transposed vector of said vector
 public class MathOps {
     public static void main(String[] args) {
-        int[] testVector = {1, 2, 3};
-        int[][] testM1 = {
+        double[] testVector = {1, 2, 3};
+        double[][] testM1 = {
             {1, 5, 2, 2, 0},
         };
-        int[][] testM2 = {
+        double [][] testM2 = {
             {1, 2, 3},
             {0, 4, 5},
             {8, 9, 0},
@@ -22,10 +22,10 @@ public class MathOps {
     }
 
     /// Receive a matrix as a parameter and returns the transposed matrix.
-    public static int[][] transposeMatrix(int[][] matrix) {
+    public static double[][] transposeMatrix(double[][] matrix) {
         int rows = matrix.length;
         int cols = matrix[0].length;
-        int[][] transposedMatrix = new int[cols][rows]; //
+        double[][] transposedMatrix = new double[cols][rows]; //
 
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
@@ -37,8 +37,8 @@ public class MathOps {
 
     /// Receive a vector as a parameter and returns the transposed vector.
     /// It will be returned as a `int[][]` type variable.
-    public static int[][] transposeVector(int[] vector) {
-        int[][] transposedVector = new int[vector.length][1];
+    public static double[][] transposeVector(double[] vector) {
+        double[][] transposedVector = new double[vector.length][1];
 
         for (int i = 0; i < vector.length; i++) {
             transposedVector[i][0] = vector[i];
@@ -48,10 +48,10 @@ public class MathOps {
 
     /// Receive two matrices and multiply them if they have same dimensions.
     /// If not, method doesn't multiply the matrices and returns an error.
-    public static int[][] multiplyMatrices(int[][] m1, int[][] m2) {
+    public static double[][] multiplyMatrices(double[][] m1, double[][] m2) {
         int nRows = m1.length;
         int nColumns = m2[0].length;
-        int[][] result = new int[nRows][nColumns];
+        double[][] result = new double[nRows][nColumns];
 
         for (int i = 0; i < nRows; i++) {
             for (int j = 0; j < nColumns; j++) {
@@ -64,20 +64,20 @@ public class MathOps {
     }
 
     /// DEBUG METHOD - TO BE REMOVED!
-    public static void printMatrix(int[][] matrix) {
-        for (int[] row : matrix) {
-            for (int value : row) {
-                System.out.print(value + " ");
+    public static void printMatrix(double[][] matrix) {
+        for (double[] row : matrix) {
+            for (double value : row) {
+                System.out.printf("%-8.3f",value);
             }
             System.out.println();
         }
         System.out.println();
     }
     
-    public static int[][] MatrixSubtraction(int[][] matrix1, int[][] matrix2) {
+    public static double[][] MatrixSubtraction(double[][] matrix1, double[][] matrix2) {
         int rows = matrix1.length;
         int cols = matrix1[0].length;
-        int[][] matrix2Negative = new int[rows][cols];
+        double[][] matrix2Negative = new double[rows][cols];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
                 matrix2Negative[i][j] *=-1;
@@ -86,11 +86,11 @@ public class MathOps {
         return matrixAdder(matrix1,matrix2Negative);
     }
 
-    public static int[][] matrixAdder(int[][] matrix1, int[][] matrix2){
+    public static double[][] matrixAdder(double[][] matrix1, double[][] matrix2){
         checkMatrixCompatability(matrix1,matrix2);
         int rows = matrix1.length;
         int cols = matrix1[0].length;
-        int[][] sum = new int[rows][cols];
+        double[][] sum = new double[rows][cols];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
                 sum[i][j] = matrix1[i][j] + matrix2[i][j];
@@ -99,7 +99,7 @@ public class MathOps {
         return sum;
     }
 
-    private static void checkMatrixCompatability(int[][] matrixOne, int[][] matrixTwo) {
+    private static void checkMatrixCompatability(double[][] matrixOne, double[][] matrixTwo) {
         if (matrixOne.length != matrixTwo.length || matrixOne[0].length != matrixTwo[0].length){
             throw new IllegalArgumentException ("The matrices have different dimensions");
         }
