@@ -7,14 +7,28 @@ package mathops;
 /// `.transposeVector()` - Receive a vector and return the transposed vector of said vector
 public class MathOps {
     public static void main(String[] args) {
-        int[] testVector = {1, 2, 3};
-        int[][] testSymmetricMatrix = {
-                {4, 1, 3},
-                {1, 5, 2},
-                {3, 2, 6}
+        // Matrizes de exemplo
+        int[][] matrix1 = {
+                {1, 2},
+                {3, 4}
         };
-    }
+        int[][] matrix2 = {
+                {1, 5},
+                {2, 4},
+        };
 
+        // Chamar o método para somar as matrizes
+        int[][] resultado = MatrixSubtraction(matrix1, matrix2);
+
+        // Exibir o resultado da soma
+        System.out.println("Resultado da subtração:");
+        for (int[] linha : resultado) {
+            for (int elemento : linha) {
+                System.out.print(elemento + " ");
+            }
+            System.out.println();
+        }
+    }
     public static int[][] transposeMatrix(int[][] matrix) {
         int rows = matrix.length;
         int cols = matrix[0].length;
@@ -46,5 +60,36 @@ public class MathOps {
             System.out.println();
         }
         System.out.println();
+    }
+
+    public static int[][] AddMatrix(int[][] matrix1, int[][] matrix2) {
+        // check if the matrices have the same dimensions
+        if (matrix1.length != matrix2.length || matrix1[0].length != matrix2[0].length){
+            throw new IllegalArgumentException ("The matrices have different dimensions");
+        }
+        int rows = matrix1.length;
+        int cols = matrix1[0].length;
+        int[][] sum = new int[rows][cols];
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                sum[i][j] = matrix1[i][j] + matrix2[i][j];
+            }
+        }
+        return sum;
+    }
+
+    public static int[][] MatrixSubtraction(int[][] matrix1, int[][] matrix2) {
+        if (matrix1.length != matrix2.length || matrix1[0].length != matrix2[0].length){
+            throw new IllegalArgumentException ("The matrices have different dimensions");
+        }
+        int rows = matrix1.length;
+        int cols = matrix1[0].length;
+        int[][] subtraction = new int[rows][cols];
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                subtraction[i][j] = matrix1[i][j] - matrix2[i][j];
+            }
+        }
+        return subtraction;
     }
 }
