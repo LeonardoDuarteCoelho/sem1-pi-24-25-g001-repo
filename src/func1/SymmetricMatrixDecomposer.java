@@ -50,6 +50,10 @@ public class SymmetricMatrixDecomposer {
     }
 
     private static int[][] matrixFormater(String[] lines) {
+        if (lines.length>256 || lines.length<2||lines[0].length()>256||lines[0].length()<2){
+            System.out.println("ERROR: The .csv file contains a matrix that doesn't have the desired size!");
+            return null;
+        }
         int[][] matrixFormated = new int[lines.length][lines[0].split(",").length];
         for (int i = 0; i < lines.length; i++) {
             String[] lineDivided = lines[i].split(",");
