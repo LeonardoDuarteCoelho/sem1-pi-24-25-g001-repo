@@ -25,7 +25,7 @@ public class SpectralDecomposition {
         //Creates all the matrices necessary for the spectral decomposition
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
-        double[][] transposedEigenvectorsArray = getTransposedEigenvectorsMatrix(eigenDecomposition,eigenvectorsArray);
+        double[][] transposedEigenvectorsArray = getTransposedEigenvectorsMatrix(eigenDecomposition, eigenvectorsArray);
 
         //Prints the matrices and eigenvalues use ==> WILL BE REMOVED
         printResults(
@@ -37,16 +37,16 @@ public class SpectralDecomposition {
         System.out.println("Insert the numbers of Eigenvalues you want to use:");
         int numberOfValues = input.nextInt();
         System.out.println("Reduction of Matrix P:");
-        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray,numberOfValues);
+        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues);
         printMatrix(reducedEigenvectorsArray);
         System.out.println("Reduction of Matrix D:");
-        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray,numberOfValues);
+        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
         printMatrix(reducedEigenvaluesArray);
         System.out.println("Reduction of Matrix P transposed:");
         double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
         printMatrix(transposeReducedMatrix);
         System.out.println("Reduced Main Matrix:");
-        double[][] reducedMainMatrix = approximationOfMainMatrix(reducedEigenvectorsArray,reducedEigenvaluesArray,transposeReducedMatrix);
+        double[][] reducedMainMatrix = approximationOfMainMatrix(reducedEigenvectorsArray, reducedEigenvaluesArray, transposeReducedMatrix);
         printMatrix(reducedMainMatrix);
     }
 
@@ -70,11 +70,11 @@ public class SpectralDecomposition {
         return eigenDecomposition.getV().getData();
     }
 
-    public static double[][] getTransposedEigenvectorsMatrix(EigenDecomposition eigenDecomposition, double[][]eigenvectorsArray) {
+    public static double[][] getTransposedEigenvectorsMatrix(EigenDecomposition eigenDecomposition, double[][] eigenvectorsArray) {
         return transposeMatrix(eigenvectorsArray);
     }
 
-    public static double[] getEigenValuesMatrix (EigenDecomposition eigenDecomposition, double[][] eigenvaluesMatrix){
+    public static double[] getEigenValuesMatrix(EigenDecomposition eigenDecomposition, double[][] eigenvaluesMatrix) {
         int row = eigenvaluesMatrix.length;
         double[] eigenValuesArray = new double[row];
         for (int i = 0; i < eigenvaluesMatrix.length; i++) {
@@ -98,7 +98,7 @@ public class SpectralDecomposition {
         return selectedMatrix;
     }
 
-    private static double[][] selectEigenvaluesMatrix (double[][] eigenvaluesArray, int numberOfValues){
+    private static double[][] selectEigenvaluesMatrix(double[][] eigenvaluesArray, int numberOfValues) {
         double[][] selectedMatrix = new double[numberOfValues][numberOfValues];
         for (int i = 0; i < numberOfValues; i++) {
             for (int j = 0; j < numberOfValues; j++) {
@@ -108,13 +108,13 @@ public class SpectralDecomposition {
         return selectedMatrix;
     }
 
-    private static double[][] approximationOfMainMatrix(double[][] reducedEigenvectorsArray, double[][] reducedEigenvaluesArray,double[][] transposeReducedMatrix){
-        double[][] temporaryMultiplication = multiplyMatrices(reducedEigenvectorsArray,reducedEigenvaluesArray);
-        return multiplyMatrices(temporaryMultiplication,transposeReducedMatrix);
+    private static double[][] approximationOfMainMatrix(double[][] reducedEigenvectorsArray, double[][] reducedEigenvaluesArray, double[][] transposeReducedMatrix) {
+        double[][] temporaryMultiplication = multiplyMatrices(reducedEigenvectorsArray, reducedEigenvaluesArray);
+        return multiplyMatrices(temporaryMultiplication, transposeReducedMatrix);
     }
 
     // Printers ==> THIS PART WILL BE REMOVED
-    private static void printResults(double[][] eigenvaluesMatrix, double[][] eigenvectorsMatrix, double[][] transposedEigenvectorsMatrix ) {
+    private static void printResults(double[][] eigenvaluesMatrix, double[][] eigenvectorsMatrix, double[][] transposedEigenvectorsMatrix) {
         System.out.println("Eigenvalues matrix D:");
         printMatrix(eigenvaluesMatrix);
 
