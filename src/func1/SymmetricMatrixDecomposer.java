@@ -69,13 +69,13 @@ public class SymmetricMatrixDecomposer {
     }
 
     private static String csvFileReader() throws FileNotFoundException {
-        Scanner read = new Scanner(new File("examples/exampleInputFunc1.csv"));
+        Scanner inputFile = new Scanner(new File("examples/exampleInputFunc1.csv"));
         StringBuilder fullMatrixBuilt = new StringBuilder();
-        while (read.hasNext()){
-            fullMatrixBuilt.append(read.nextLine());
+        while (inputFile.hasNext()){
+            fullMatrixBuilt.append(inputFile.nextLine());
             fullMatrixBuilt.append("\n");
         }
-        read.close();
+        inputFile.close();
         return fullMatrixBuilt.toString();
     }
 }
