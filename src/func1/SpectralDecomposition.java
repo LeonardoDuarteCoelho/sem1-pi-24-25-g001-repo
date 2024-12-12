@@ -4,19 +4,16 @@ import org.apache.commons.math3.linear.EigenDecomposition;
 import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
 
-import static mathops.MathOps.printMatrix;
-import static mathops.MathOps.transposeMatrix;
-
 import java.io.FileNotFoundException;
+import java.util.Scanner;
+
+import static mathops.MathOps.*;
 
 public class SpectralDecomposition {
     public static void main(String[] args) throws FileNotFoundException {
+        Scanner input = new Scanner(System.in);
         // Create a RealMatrix from the symmetric matrix
         int[][] rawMainMatrix = SymmetricMatrixDecomposer.inputMatrix();
-        if (rawMainMatrix == null) {
-            System.out.println("Error: The input matrix is null. Please check the input file or format.");
-            return;
-        }
 
         // Convert the 2D array to a RealMatrix
         double[][] mainMatrix = convertToDoubleMatrix(rawMainMatrix);
@@ -28,12 +25,29 @@ public class SpectralDecomposition {
         //Creates all the matrices necessary for the spectral decomposition
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
-        double[][] transposedP = getTransposedEigenvectorsMatrix(eigenDecomposition,eigenvectorsArray);
+        double[][] transposedEigenvectorsArray = getTransposedEigenvectorsMatrix(eigenDecomposition,eigenvectorsArray);
 
         //Prints the matrices and eigenvalues use ==> WILL BE REMOVED
         printResults(
-                eigenvaluesArray, eigenvectorsArray, transposedP
+                eigenvaluesArray, eigenvectorsArray, transposedEigenvectorsArray
         );
+
+        // THIS PART WILL BE REMOVED
+        System.out.println();
+        System.out.println("Insert the numbers of Eigenvalues you want to use:");
+        int numberOfValues = input.nextInt();
+        System.out.println("Reduction of Matrix P:");
+        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray,numberOfValues);
+        printMatrix(reducedEigenvectorsArray);
+        System.out.println("Reduction of Matrix D:");
+        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray,numberOfValues);
+        printMatrix(reducedEigenvaluesArray);
+        System.out.println("Reduction of Matrix P transposed:");
+        double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
+        printMatrix(transposeReducedMatrix);
+        System.out.println("Reduced Main Matrix:");
+        double[][] reducedMainMatrix = approximationOfMainMatrix(reducedEigenvectorsArray,reducedEigenvaluesArray,transposeReducedMatrix);
+        printMatrix(reducedMainMatrix);
     }
 
     private static double[][] convertToDoubleMatrix(int[][] rawMatrix) {
@@ -61,15 +75,46 @@ public class SpectralDecomposition {
     }
 
     public static double[] getEigenValuesMatrix (EigenDecomposition eigenDecomposition, double[][] eigenvaluesMatrix){
-        double[] eigenValuesArray = new double[eigenvaluesMatrix.length];
+        int row = eigenvaluesMatrix.length;
+        double[] eigenValuesArray = new double[row];
         for (int i = 0; i < eigenvaluesMatrix.length; i++) {
             eigenValuesArray[i] += eigenvaluesMatrix[i][i];
         }
         return eigenValuesArray;
     }
 
+    private static boolean isValidNumberOfValues(double[][] mainMatrix, int numberOfValues) {
+        return numberOfValues <= mainMatrix[0].length;
+    }
+
+    private static double[][] selectTopK(double[][] array, int numberOfValues) {
+        int rows = array.length;
+        double[][] selectedMatrix = new double[rows][numberOfValues];
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < numberOfValues; j++) {
+                selectedMatrix[i][j] = array[i][j];
+            }
+        }
+        return selectedMatrix;
+    }
+
+    private static double[][] selectEigenvaluesMatrix (double[][] eigenvaluesArray, int numberOfValues){
+        double[][] selectedMatrix = new double[numberOfValues][numberOfValues];
+        for (int i = 0; i < numberOfValues; i++) {
+            for (int j = 0; j < numberOfValues; j++) {
+                selectedMatrix[i][j] = eigenvaluesArray[i][j];
+            }
+        }
+        return selectedMatrix;
+    }
+
+    private static double[][] approximationOfMainMatrix(double[][] reducedEigenvectorsArray, double[][] reducedEigenvaluesArray,double[][] transposeReducedMatrix){
+        double[][] temporaryMultiplication = multiplyMatrices(reducedEigenvectorsArray,reducedEigenvaluesArray);
+        return multiplyMatrices(temporaryMultiplication,transposeReducedMatrix);
+    }
+
     // Printers ==> THIS PART WILL BE REMOVED
-    private static void printResults(double[][] eigenvaluesMatrix, double[][] eigenvectorsMatrix, double[][] transposedEigenvectorsMatrix) {
+    private static void printResults(double[][] eigenvaluesMatrix, double[][] eigenvectorsMatrix, double[][] transposedEigenvectorsMatrix ) {
         System.out.println("Eigenvalues matrix D:");
         printMatrix(eigenvaluesMatrix);
 
