@@ -87,7 +87,7 @@ public class MathOps {
     }
 
     public static double[][] matrixAdder(double[][] matrix1, double[][] matrix2){
-        checkMatrixCompatability(matrix1,matrix2);
+        checkMatrixCompatibility(matrix1,matrix2);
         int rows = matrix1.length;
         int cols = matrix1[0].length;
         double[][] sum = new double[rows][cols];
@@ -99,7 +99,7 @@ public class MathOps {
         return sum;
     }
 
-    private static void checkMatrixCompatability(double[][] matrixOne, double[][] matrixTwo) {
+    private static void checkMatrixCompatibility(double[][] matrixOne, double[][] matrixTwo) {
         if (matrixOne.length != matrixTwo.length || matrixOne[0].length != matrixTwo[0].length){
             throw new IllegalArgumentException ("The matrices have different dimensions");
         }
