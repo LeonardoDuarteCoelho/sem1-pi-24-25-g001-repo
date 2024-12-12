@@ -9,14 +9,16 @@ import java.util.Scanner;
 
 import static mathops.MathOps.*;
 
+    // TODO: SEE ALL THE EXCEPTIONS THAT CAN HAPPEN; CORRECT THE OUTPUT - PUT ONLY THE NECESSARY INFORMATION; CHECK IF THE EIGENVALUES USED ARE THE BIGGEST; REVIEW THIS PART THOROUGHLY;
+
 public class SpectralDecomposition {
     public static void main(String[] args) throws FileNotFoundException {
         Scanner input = new Scanner(System.in);
-        // Create a RealMatrix from the symmetric matrix
+        // Pulling the 2D array data from the CSV file
         int[][] rawMainMatrix = SymmetricMatrixDecomposer.inputMatrix();
 
         // Convert the 2D array to a RealMatrix
-        double[][] mainMatrix = convertToDoubleMatrix(rawMainMatrix);
+        double[][] mainMatrix = convertToDoubleMatrix(rawMainMatrix);  //Verified by the previous class once we join everything this will not be an error
         RealMatrix realMatrix = MatrixUtils.createRealMatrix(mainMatrix);
 
         // Perform eigen decomposition
@@ -27,7 +29,7 @@ public class SpectralDecomposition {
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
         double[][] transposedEigenvectorsArray = getTransposedEigenvectorsMatrix(eigenDecomposition, eigenvectorsArray);
 
-        //Prints the matrices and eigenvalues use ==> WILL BE REMOVED
+        // Prints the matrices and eigenvalues used ==> WILL BE REMOVED
         printResults(
             eigenvaluesArray, eigenvectorsArray, transposedEigenvectorsArray
         );
@@ -36,22 +38,26 @@ public class SpectralDecomposition {
         System.out.println();
         System.out.println("Insert the numbers of Eigenvalues you want to use:");
         int numberOfValues = input.nextInt();
-        System.out.println("Reduction of Matrix P:");
-        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues);
-        printMatrix(reducedEigenvectorsArray);
-        System.out.println("Reduction of Matrix D:");
-        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
-        printMatrix(reducedEigenvaluesArray);
-        System.out.println("Reduction of Matrix P transposed:");
-        double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
-        printMatrix(transposeReducedMatrix);
-        System.out.println("Reduced Main Matrix:");
-        double[][] reducedMainMatrix = approximationOfMainMatrix(reducedEigenvectorsArray, reducedEigenvaluesArray, transposeReducedMatrix);
-        printMatrix(reducedMainMatrix);
-        // Mean Absolute Error (MAE) calculation:
-        double reducedMainMatrixQualityMetric = calculateMAE(rawMainMatrix, reducedMainMatrix);
-        System.out.println("Reduced Main Matrix quality:");
-        System.out.println(reducedMainMatrixQualityMetric);
+        if (!isValidNumberOfEigenvalues(mainMatrix, numberOfValues)) {
+            System.out.println("Error: The number of eigenvalues must be GREATER than 0 and LESS than the number of columns!");
+        } else {
+            System.out.println("Reduction of Matrix P:");
+            double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues);
+            printMatrix(reducedEigenvectorsArray);
+            System.out.println("Reduction of Matrix D:");
+            double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
+            printMatrix(reducedEigenvaluesArray);
+            System.out.println("Reduction of Matrix P transposed:");
+            double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
+            printMatrix(transposeReducedMatrix);
+            System.out.println("Reduced Main Matrix:");
+            double[][] rebuiltMatrix = approximationOfMainMatrix(reducedEigenvectorsArray, reducedEigenvaluesArray, transposeReducedMatrix);
+            printMatrix(rebuiltMatrix);
+            // Mean Absolute Error (MAE/EAM) calculation:
+            double reducedMainMatrixQualityMetric = calculateMAE(rawMainMatrix, rebuiltMatrix);
+            System.out.println("Reduced Main Matrix quality:");
+            System.out.println(reducedMainMatrixQualityMetric);
+        } 
     }
 
     private static double[][] convertToDoubleMatrix(int[][] rawMatrix) {
@@ -64,6 +70,11 @@ public class SpectralDecomposition {
             }
         }
         return doubleMatrix;
+    }
+
+    private static boolean isValidNumberOfEigenvalues(double[][] mainMatrix, int numberOfValues) {
+        int numColumns = mainMatrix[0].length;
+        return numberOfValues > 0 && numberOfValues < numColumns;
     }
 
     public static double[][] getEigenvaluesMatrix(EigenDecomposition eigenDecomposition) {
