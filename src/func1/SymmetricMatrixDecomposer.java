@@ -75,6 +75,7 @@ public class SymmetricMatrixDecomposer {
             fullMatrixBuilt.append(read.nextLine());
             fullMatrixBuilt.append("\n");
         }
+        read.close();
         return fullMatrixBuilt.toString();
     }
 }
