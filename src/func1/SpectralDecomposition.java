@@ -29,10 +29,10 @@ public class SpectralDecomposition {
 
         //Prints the matrices and eigenvalues use ==> WILL BE REMOVED
         printResults(
-                eigenvaluesArray, eigenvectorsArray, transposedEigenvectorsArray
+            eigenvaluesArray, eigenvectorsArray, transposedEigenvectorsArray
         );
 
-        // THIS PART WILL BE REMOVED
+        // TODO: THIS PART WILL BE REMOVED
         System.out.println();
         System.out.println("Insert the numbers of Eigenvalues you want to use:");
         int numberOfValues = input.nextInt();
@@ -48,6 +48,10 @@ public class SpectralDecomposition {
         System.out.println("Reduced Main Matrix:");
         double[][] reducedMainMatrix = approximationOfMainMatrix(reducedEigenvectorsArray, reducedEigenvaluesArray, transposeReducedMatrix);
         printMatrix(reducedMainMatrix);
+        // Mean Absolute Error (MAE) calculation:
+        double reducedMainMatrixQualityMetric = calculateMAE(rawMainMatrix, reducedMainMatrix);
+        System.out.println("Reduced Main Matrix quality:");
+        System.out.println(reducedMainMatrixQualityMetric);
     }
 
     private static double[][] convertToDoubleMatrix(int[][] rawMatrix) {
@@ -128,5 +132,21 @@ public class SpectralDecomposition {
         for (int i = 0; i < eigenvaluesMatrix.length; i++) {
             System.out.printf("Eigenvalue %d : %.3f \n", i + 1, eigenvaluesMatrix[i][i]);
         }
+    }
+
+    /// This method calculate the Mean Absolute Error (MAE) by getting the original matrix and
+    /// its reduced form and ascertain, by returning a double-type value, the quality of the
+    /// reconstructed matrix. The lower the decimal value, the higher the fidelity of reconstruction.
+    public static double calculateMAE(int[][] originalMatrix, double[][] rebuiltMatrix) {
+        double errorMetric = 0;
+        int rows = originalMatrix.length;
+        int columns = originalMatrix[0].length;
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < columns; j++) {
+                errorMetric += Math.abs(originalMatrix[i][j] - rebuiltMatrix[i][j]);
+            }
+        }        
+        return errorMetric / (rows * columns);
     }
 }
