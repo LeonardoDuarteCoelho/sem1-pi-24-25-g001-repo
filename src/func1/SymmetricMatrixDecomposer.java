@@ -15,7 +15,7 @@ public class SymmetricMatrixDecomposer {
         String csvFile = csvFileReader();
         String[] lines = csvFile.split("\n");
         int[][] mainMatrix = matrixFormater(lines);
-        if (mainMatrix==null) {
+        if (mainMatrix == null) {
             return null;
         }
         if (!matrixVerifier(mainMatrix))
@@ -32,10 +32,10 @@ public class SymmetricMatrixDecomposer {
     }
 
     private static boolean matrixIsSymmetric(int[][] mainMatrix) {
-        for (int i = 0; i < mainMatrix.length-1; i++) {
-            int j = i+1;
-            while (j<mainMatrix[0].length){
-                if (mainMatrix[i][j]!=mainMatrix[j][i]) {
+        for (int i = 0; i < mainMatrix.length - 1; i++) {
+            int j = i + 1;
+            while (j < mainMatrix[0].length) {
+                if (mainMatrix[i][j] != mainMatrix[j][i]) {
                     System.out.println("ERROR: The .csv file contains a matrix that is not symmetric!");
                     return false;
                 }
@@ -50,7 +50,7 @@ public class SymmetricMatrixDecomposer {
     }
 
     private static int[][] matrixFormater(String[] lines) {
-        if (lines.length>256 || lines.length<2||lines[0].length()>256||lines[0].length()<2){
+        if (lines.length > 256 || lines.length < 2 || lines[0].length() > 256 || lines[0].length() < 2) {
             System.out.println("ERROR: The .csv file contains a matrix that doesn't have the desired size!");
             return null;
         }
@@ -61,7 +61,7 @@ public class SymmetricMatrixDecomposer {
                 System.out.println("ERROR: The .csv file contains a matrix that doesn't have the same number of columns in all rows!");
                 return null;
             }
-            for (int j = 0; j <lineDivided.length; j++) {
+            for (int j = 0; j < lineDivided.length; j++) {
                 matrixFormated[i][j]= Integer.parseInt(lineDivided[j]);
             }
         }

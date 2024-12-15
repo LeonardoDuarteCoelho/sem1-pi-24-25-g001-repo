@@ -1,32 +1,27 @@
 package mathops;
 
-/// Math methods that will be used in all steps of the project. This class contain the following methods:
-/// <br>
-/// `.transposeMatrix()` - Receive a matrix and return the transposed matrix of said matrix
-/// <br>
-/// `.transposeVector()` - Receive a vector and return the transposed vector of said vector
+/// Linear algebra operations that will be used in all steps of the project.
 public class MathOps {
     public static void main(String[] args) {
         double[] testVector = {1, 2, 3};
         double[][] testM1 = {
-            {1, 5, 2, 2, 0},
+            {6, 4, 2},
+            {0, 9, 4},
+            {1, 1, 2}
         };
-        double [][] testM2 = {
+        double[][] testM2 = {
             {1, 2, 3},
             {0, 4, 5},
-            {8, 9, 0},
-            {0, 2, 0},
-            {3, 1, 7}
+            {3, 1, 7},
         };
-        printMatrix(multiplyMatrices(testM1, testM2));
+        printMatrix(subtractMatrices(testM1, testM2));
     }
 
     /// Receive a matrix as a parameter and returns the transposed matrix.
     public static double[][] transposeMatrix(double[][] matrix) {
         int rows = matrix.length;
         int cols = matrix[0].length;
-        double[][] transposedMatrix = new double[cols][rows]; //
-
+        double[][] transposedMatrix = new double[cols][rows];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
                 transposedMatrix[j][i] = matrix[i][j];
@@ -39,7 +34,6 @@ public class MathOps {
     /// It will be returned as a `int[][]` type variable.
     public static double[][] transposeVector(double[] vector) {
         double[][] transposedVector = new double[vector.length][1];
-
         for (int i = 0; i < vector.length; i++) {
             transposedVector[i][0] = vector[i];
         }
@@ -48,46 +42,38 @@ public class MathOps {
 
     /// Receive two matrices and multiply them if they have same dimensions.
     /// If not, method doesn't multiply the matrices and returns an error.
-    public static double[][] multiplyMatrices(double[][] m1, double[][] m2) {
-        int nRows = m1.length;
-        int nColumns = m2[0].length;
+    public static double[][] multiplyMatrices(double[][] matrix1, double[][] matrix2) {
+        checkMatricesDimensionsForMultiplication(matrix1, matrix2);
+        int nRows = matrix1.length;
+        int nColumns = matrix2[0].length;
         double[][] result = new double[nRows][nColumns];
-
         for (int i = 0; i < nRows; i++) {
             for (int j = 0; j < nColumns; j++) {
-                for (int k = 0; k < m2.length; k++) {
-                    result[i][j] += m1[i][k] * m2[k][j];
+                for (int k = 0; k < matrix2.length; k++) {
+                    result[i][j] += matrix1[i][k] * matrix2[k][j];
                 }
             }
         }
         return result;
     }
 
-    /// DEBUG METHOD - TO BE REMOVED!
-    public static void printMatrix(double[][] matrix) {
-        for (double[] row : matrix) {
-            for (double value : row) {
-                System.out.printf("%-8.3f",value);
-            }
-            System.out.println();
-        }
-        System.out.println();
-    }
-    
-    public static double[][] MatrixSubtraction(double[][] matrix1, double[][] matrix2) {
+    /// Perform a subtract operation to one matrix (1º parameter) with another matrix (2º parameter).
+    public static double[][] subtractMatrices(double[][] matrix1, double[][] matrix2) {
+        checkMatricesDimensions(matrix1, matrix2);
         int rows = matrix1.length;
         int cols = matrix1[0].length;
-        double[][] matrix2Negative = new double[rows][cols];
+        double[][] result = new double[rows][cols];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
-                matrix2Negative[i][j] *=-1;
+                result[i][j] = matrix1[i][j] - matrix2[i][j];
             }
         }
-        return matrixAdder(matrix1,matrix2Negative);
+        return result;
     }
 
-    public static double[][] matrixAdder(double[][] matrix1, double[][] matrix2){
-        checkMatrixCompatibility(matrix1,matrix2);
+    /// Perform an addition operation between two matrices.
+    public static double[][] addMatrices(double[][] matrix1, double[][] matrix2){
+        checkMatricesDimensions(matrix1, matrix2);
         int rows = matrix1.length;
         int cols = matrix1[0].length;
         double[][] sum = new double[rows][cols];
@@ -99,9 +85,29 @@ public class MathOps {
         return sum;
     }
 
-    private static void checkMatrixCompatibility(double[][] matrixOne, double[][] matrixTwo) {
-        if (matrixOne.length != matrixTwo.length || matrixOne[0].length != matrixTwo[0].length){
-            throw new IllegalArgumentException ("The matrices have different dimensions");
+    /// Checks if two matrices have the same dimensions.
+    public static void checkMatricesDimensions(double[][] matrix1, double[][] matrix2) {
+        if (matrix1.length != matrix2.length || matrix1[0].length != matrix2[0].length) {
+            throw new IllegalArgumentException ("The matrices have different dimensions.");
         }
+    }
+
+    /// Check if matrices are compatible for multiplication, considering that the first matrix (1º parameter)
+    /// has the same number of columns than the numbers of rows of the second matrix (2º parameter)
+    public static void checkMatricesDimensionsForMultiplication(double[][] matrix1, double[][] matrix2) {
+        if (matrix1[0].length != matrix2.length) {
+            throw new IllegalArgumentException ("The matrices cannot perform this multiplication operation.");
+        }
+    }
+
+    /// DEBUG METHOD - TO BE REMOVED!
+    public static void printMatrix(double[][] matrix) {
+        for (double[] row : matrix) {
+            for (double value : row) {
+                System.out.printf("%-8.3f",value);
+            }
+            System.out.println();
+        }
+        System.out.println();
     }
 }

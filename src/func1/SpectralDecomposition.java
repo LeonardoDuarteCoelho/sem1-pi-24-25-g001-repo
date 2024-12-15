@@ -9,7 +9,7 @@ import java.util.Scanner;
 
 import static mathops.MathOps.*;
 
-    // TODO: SEE ALL THE EXCEPTIONS THAT CAN HAPPEN; CORRECT THE OUTPUT - PUT ONLY THE NECESSARY INFORMATION; CHECK IF THE EIGENVALUES USED ARE THE BIGGEST; REVIEW THIS PART THOROUGHLY;
+// TODO: SEE ALL THE EXCEPTIONS THAT CAN HAPPEN; CORRECT THE OUTPUT - PUT ONLY THE NECESSARY INFORMATION; CHECK IF THE EIGENVALUES USED ARE THE BIGGEST; REVIEW THIS PART THOROUGHLY;
 
 public class SpectralDecomposition {
     public static void main(String[] args) throws FileNotFoundException {
@@ -18,13 +18,13 @@ public class SpectralDecomposition {
         int[][] rawMainMatrix = SymmetricMatrixDecomposer.inputMatrix();
 
         // Convert the 2D array to a RealMatrix
-        double[][] mainMatrix = convertToDoubleMatrix(rawMainMatrix);  //Verified by the previous class once we join everything this will not be an error
+        double[][] mainMatrix = convertToDoubleMatrix(rawMainMatrix); // Verified by the previous class once we join everything this will not be an error
         RealMatrix realMatrix = MatrixUtils.createRealMatrix(mainMatrix);
 
         // Perform eigen decomposition
         EigenDecomposition eigenDecomposition = new EigenDecomposition(realMatrix);
 
-        //Creates all the matrices necessary for the spectral decomposition
+        // Creates all the matrices necessary for the spectral decomposition
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
         double[][] transposedEigenvectorsArray = getTransposedEigenvectorsMatrix(eigenDecomposition, eigenvectorsArray);
@@ -39,7 +39,7 @@ public class SpectralDecomposition {
         System.out.println("Insert the numbers of Eigenvalues you want to use:");
         int numberOfValues = input.nextInt();
         if (!isValidNumberOfEigenvalues(mainMatrix, numberOfValues)) {
-            System.out.println("Error: The number of eigenvalues must be GREATER than 0 and LESS than the number of columns!");
+            throw new IllegalArgumentException ("The number of eigenvalues must be GREATER than 0 and LESS than the number of columns.");
         } else {
             System.out.println("Reduction of Matrix P:");
             double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues);
@@ -160,4 +160,21 @@ public class SpectralDecomposition {
         }        
         return errorMetric / (rows * columns);
     }
+
+    /// Perform all the steps of spectral decomposition and returns the reconstructed matrix.
+    public static double[][] performSpectralDecomposition(int[][] mainMatrix, int numberOfValues) {
+        double[][] mainMatrixDouble = convertToDoubleMatrix(mainMatrix);
+        RealMatrix realMatrix = MatrixUtils.createRealMatrix(mainMatrixDouble);
+
+        EigenDecomposition eigenDecomposition = new EigenDecomposition(realMatrix);
+        double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
+        double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
+
+        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues);
+        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
+        double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
+
+        return approximationOfMainMatrix(reducedEigenvectorsArray, reducedEigenvaluesArray, transposeReducedMatrix);
+    }
+
 }
