@@ -27,6 +27,7 @@ public class Tester {
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
         double[][] transposedEigenvectorsArray = getTransposedEigenvectorsMatrix(eigenDecomposition, eigenvectorsArray);
+        int[] sortedIndices = getSortedIndicesByAbsoluteEigenvalues(eigenvaluesArray);
 
         // Prints the matrices and eigenvalues used ==> WILL BE REMOVED
         printResults(
@@ -39,7 +40,7 @@ public class Tester {
             System.out.println("ERROR: Number of eigenvalues must be GREATER than 0 and LESS than the number of columns!");
         } else {
             reduceAndReconstructMatrix(
-                    rawMainMatrix, eigenvectorsArray, eigenvaluesArray, numberOfValues);
+                    rawMainMatrix, eigenvectorsArray, eigenvaluesArray, numberOfValues, sortedIndices);
         }
     }
 
@@ -84,33 +85,54 @@ public class Tester {
         return transposeMatrix(eigenvectorsArray);
     }
 
-    private static double[][] selectTopK(double[][] array, int numberOfValues) {
+    private static int[] getSortedIndicesByAbsoluteEigenvalues(double[][] eigenvaluesArray) {
+        int size = eigenvaluesArray.length;
+        double[] eigenvalues = new double[size];
+        int[] indices = new int[size];
+        // Extract eigenvalues and initialize indices
+        for (int i = 0; i < size; i++) {
+            eigenvalues[i] = Math.abs(eigenvaluesArray[i][i]);
+            indices[i] = i;
+        }
+        // Sort indices using simple bubble sort (or any sorting algorithm)
+        for (int i = 0; i < size - 1; i++) {
+            for (int j = 0; j < size - i - 1; j++) {
+                if (eigenvalues[indices[j]] < eigenvalues[indices[j + 1]]) {
+                    // Swap indices
+                    int temp = indices[j];
+                    indices[j] = indices[j + 1];
+                    indices[j + 1] = temp;
+                }
+            }
+        }
+        return indices;
+    }
+
+    private static double[][] selectTopK(double[][] array, int numberOfValues, int[] sortedIndices) {
         int rows = array.length;
         double[][] selectedMatrix = new double[rows][numberOfValues];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < numberOfValues; j++) {
-                selectedMatrix[i][j] = array[i][j];
+                selectedMatrix[i][j] = array[i][sortedIndices[j]];
             }
         }
         return selectedMatrix;
     }
 
-    private static double[][] selectEigenvaluesMatrix(double[][] eigenvaluesArray, int numberOfValues) {
+    private static double[][] selectEigenvaluesMatrix(double[][] eigenvaluesArray, int numberOfValues, int[] sortedIndices) {
         double[][] selectedMatrix = new double[numberOfValues][numberOfValues];
         for (int i = 0; i < numberOfValues; i++) {
-            for (int j = 0; j < numberOfValues; j++) {
-                selectedMatrix[i][j] = eigenvaluesArray[i][j];
-            }
+            selectedMatrix[i][i] = eigenvaluesArray[sortedIndices[i]][sortedIndices[i]];
         }
         return selectedMatrix;
     }
 
-    private static double[][] reduceMatrixP(double[][] eigenvectorsArray, int numberOfValues) {
-        return selectTopK(eigenvectorsArray, numberOfValues);
+    private static double[][] reduceMatrixP(double[][] eigenvectorsArray, int numberOfValues, int[] sortedIndices) {
+        return selectTopK(eigenvectorsArray, numberOfValues, sortedIndices);
     }
 
-    private static double[][] reduceMatrixD(double[][] eigenvaluesArray, int numberOfValues) {
-        return selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
+    private static double[][] reduceMatrixD(double[][] eigenvaluesArray, int numberOfValues, int[] sortedIndices) {
+        return selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues, sortedIndices);
     }
 
     private static double[][] transposeReducedMatrixP(double[][] reducedEigenvectorsArray) {
@@ -147,8 +169,12 @@ public class Tester {
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
 
-        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues);
-        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
+        // Get sorted indices by absolute eigenvalues
+        int[] sortedIndices = getSortedIndicesByAbsoluteEigenvalues(eigenvaluesArray);
+
+        // Select top K eigenvalues and corresponding eigenvectors
+        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues, sortedIndices);
+        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues, sortedIndices);
         double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
 
         return approximationOfMainMatrix(reducedEigenvectorsArray, reducedEigenvaluesArray, transposeReducedMatrix);
@@ -176,13 +202,14 @@ public class Tester {
             int[][] rawMainMatrix,
             double[][] eigenvectorsArray,
             double[][] eigenvaluesArray,
-            int numberOfValues) {
+            int numberOfValues,
+            int[] sortedIndices) {
         System.out.println("Reduction of Matrix P:");
-        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues);
+        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues, sortedIndices);
         printMatrix(reducedEigenvectorsArray);
 
         System.out.println("Reduction of Matrix D:");
-        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
+        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues, sortedIndices);
         printMatrix(reducedEigenvaluesArray);
 
         System.out.println("Reduction of Matrix P transposed:");
