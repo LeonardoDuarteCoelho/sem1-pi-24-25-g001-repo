@@ -29,10 +29,10 @@ public class SpectralDecomposition {
         double[][] transposedEigenvectorsArray = getTransposedEigenvectorsMatrix(eigenDecomposition, eigenvectorsArray);
 
         int numberOfValues = getUserInput(mainMatrix[0].length);
-        double[][] rebuiltMatrix = performSpectralDecomposition(rawMainMatrix, numberOfValues);
         if (numberOfValues <= 0) {
             System.out.println("ERROR: Number of eigenvalues must be GREATER than 0 and LESS than the number of columns!");
         } else {
+            double[][] rebuiltMatrix = performSpectralDecomposition(rawMainMatrix, numberOfValues);
             outputPrinter(numberOfValues,eigenvaluesArray,eigenvectorsArray,rawMainMatrix,rebuiltMatrix);
         }
     }
