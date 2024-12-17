@@ -80,7 +80,7 @@ public class SpectralDecomposition {
         return transposeMatrix(eigenvectorsArray);
     }
 
-    ///  Computes the absolute value of each eigenvalue.
+    /// Computes the absolute value of each eigenvalue.
     /// Sorts the indices of the eigenvalues based on their absolute values in descending order.
     private static int[] getSortedIndicesByAbsoluteEigenvalues(double[][] eigenvaluesArray) {
         int size = eigenvaluesArray.length;
