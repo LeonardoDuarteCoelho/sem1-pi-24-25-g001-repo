@@ -99,12 +99,12 @@ public class Main {
 
     //                                       FUNCTION 1
 
-    private static void function1( int numberVectors, File filePathCSVImage) throws IOException {
+    private static void function1(int numberVectors, File filePathCSVImage) throws IOException {
         int[][] rawMainMatrix = inputMatrix(filePathCSVImage);
         // Pulling the 2D array data from the CSV file
 
         // Convert the 2D array to a RealMatrix
-        double[][] mainMatrix = convertToDoubleMatrix(rawMainMatrix); // Verified by the previous class once we join everything this will not be an error
+        double[][] mainMatrix = convertToDoubleMatrix(rawMainMatrix);// Verified by the previous class once we join everything this will not be an error
         RealMatrix realMatrix = MatrixUtils.createRealMatrix(mainMatrix);
 
         // Perform eigen decomposition
@@ -114,8 +114,15 @@ public class Main {
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
 
+        numberVectors= numberVectorsVerifier(numberVectors,rawMainMatrix);
         double[][] rebuiltMatrix = performSpectralDecomposition(rawMainMatrix, numberVectors);
         outputPrinter(numberVectors, eigenvaluesArray, eigenvectorsArray, rawMainMatrix, rebuiltMatrix);
+    }
+
+    private static int numberVectorsVerifier(int numberVectors, int[][] rawMainMatrix) {
+        if (numberVectors == -1||numberVectors>rawMainMatrix[0].length)
+            numberVectors=rawMainMatrix[0].length;
+        return numberVectors;
     }
 
     public static double[][] performSpectralDecomposition(int[][] mainMatrix, int numberOfValues) {
