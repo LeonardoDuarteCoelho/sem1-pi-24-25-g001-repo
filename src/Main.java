@@ -137,7 +137,7 @@ public class Main {
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
 
-        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues);
+        double[][] reducedEigenvectorsArray = selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues);
         double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
         double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
 
@@ -354,7 +354,7 @@ public class Main {
         }
 
         System.out.println("\nCorresponding Eigenvectors:");
-        printMatrix(selectTopK(eigenvectorsArray, numberOfValues));
+        printMatrix(selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues));
 
         double EAM = calculateMAE(rawMainMatrix, rebuiltMatrix);
         System.out.printf("Mean Absolute Error (MAE): %.2f%n", EAM);
@@ -364,7 +364,7 @@ public class Main {
         saveMatrixToCSV(rebuiltMatrix);
     }
 
-    private static double[][] selectTopK(double[][] array, int numberOfValues) {
+    private static double[][] selectEigenvectorsMatrix(double[][] array, int numberOfValues) {
         int rows = array.length;
         double[][] selectedMatrix = new double[rows][numberOfValues];
         for (int i = 0; i < rows; i++) {
