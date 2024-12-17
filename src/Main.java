@@ -3,10 +3,12 @@ import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) throws FileNotFoundException {
+    public static void main(String[] args) throws IOException {
         int function = Integer.parseInt(inputGrabber(args, "-f"));
         int numberVectors = Integer.parseInt(inputGrabber(args, "-k"));
         File filePathCSVImage = new File(inputGrabber(args, "-i"));
@@ -83,7 +85,7 @@ public class Main {
 
     //                                       FUNCTION CALLER
 
-    private static void functionCaller(int function, int numberVectors, File filePathCSVImage, File directoryPathBankImages) throws FileNotFoundException {
+    private static void functionCaller(int function, int numberVectors, File filePathCSVImage, File directoryPathBankImages) throws IOException {
         switch (function) {
             case 1 -> function1(numberVectors, filePathCSVImage);
             case 2 -> {
@@ -97,7 +99,7 @@ public class Main {
 
     //                                       FUNCTION 1
 
-    private static void function1( int numberVectors, File filePathCSVImage) throws FileNotFoundException {
+    private static void function1( int numberVectors, File filePathCSVImage) throws IOException {
         int[][] rawMainMatrix = inputMatrix(filePathCSVImage);
         // Pulling the 2D array data from the CSV file
 
@@ -332,7 +334,7 @@ public class Main {
             double[][] eigenvaluesArray,
             double[][] eigenvectorsArray,
             int[][] rawMainMatrix,
-            double[][] rebuiltMatrix) {
+            double[][] rebuiltMatrix) throws IOException {
 
         System.out.println();
         System.out.println("-----------------------------------------------");
@@ -353,6 +355,7 @@ public class Main {
 
         System.out.println("\nReconstructed Matrix:");
         printMatrix(rebuiltMatrix);
+        saveMatrixToCSV(rebuiltMatrix);
     }
 
     private static double[][] selectTopK(double[][] array, int numberOfValues) {
@@ -374,5 +377,17 @@ public class Main {
             System.out.println();
         }
         System.out.println();
+    }
+
+    private static void saveMatrixToCSV(double[][] matrix) throws IOException {
+        FileWriter writer = new FileWriter("src\\Output\\rebuiltMatrix.csv");
+        for (double[] row : matrix) {
+            for (int j = 0; j < row.length; j++) {
+                writer.append(String.valueOf(Math.round(row[j]*100)/100.0));
+                if (j < row.length - 1) writer.append(",");
+            }
+            writer.append("\n");
+        }
+        writer.close();
     }
 }
