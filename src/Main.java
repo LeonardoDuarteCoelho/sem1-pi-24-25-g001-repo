@@ -7,15 +7,18 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Scanner;
 
+import func2.MainFunc2;
+
 public class Main {
     public static void main(String[] args) throws IOException {
+        System.out.println("-----------------------------------------------");
+        System.out.println("Welcome to LAPR1 Project from the DreamTeam🧠");
+        System.out.println("-----------------------------------------------");
+
         int function = Integer.parseInt(inputGrabber(args, "-f"));
         int numberVectors = Integer.parseInt(inputGrabber(args, "-k"));
         File filePathCSVImage = new File(inputGrabber(args, "-i"));
         File directoryPathBankImages = new File(inputGrabber(args, "-d"));
-
-        System.out.println("-----------------------------------------------");
-        System.out.print("Welcome to LAPR1 Project from the DreamTeam🧠");
 
         if (invalidInputCatcher(function, numberVectors, filePathCSVImage, directoryPathBankImages))
             functionCaller(function, numberVectors, filePathCSVImage, directoryPathBankImages);
@@ -43,7 +46,6 @@ public class Main {
         Scanner read = new Scanner(System.in);
         switch (parameter) {
             case "-f" -> {
-                System.out.println("-----------------------------------------------");
                 System.out.println("Please provide some arguments, such as:");
                 System.out.print("The function you want to execute (1/2/3): ");
                 return String.valueOf(read.nextInt());
@@ -58,7 +60,9 @@ public class Main {
             }
             case "-d" -> {
                 System.out.print("The directory path that contains the bank of images: ");
-                return read.next();
+                String returner=read.next();
+                System.out.println("-----------------------------------------------");
+                return returner;
             }
         }
         return null;
@@ -88,9 +92,7 @@ public class Main {
     private static void functionCaller(int function, int numberVectors, File filePathCSVImage, File directoryPathBankImages) throws IOException {
         switch (function) {
             case 1 -> function1(numberVectors, filePathCSVImage);
-            case 2 -> {
-                //Chamar função 2
-            }
+            case 2 -> func2.MainFunc2.main(new String[]{directoryPathBankImages.getAbsolutePath()});
             case 3 -> {
                 //Chamar função 3
             }
@@ -101,6 +103,8 @@ public class Main {
 
     private static void function1(int numberVectors, File filePathCSVImage) throws IOException {
         int[][] rawMainMatrix = inputMatrix(filePathCSVImage);
+        if (!matrixVerifier(rawMainMatrix))
+            return;
         // Pulling the 2D array data from the CSV file
 
         // Convert the 2D array to a RealMatrix
@@ -189,11 +193,7 @@ public class Main {
         String csvFile = csvFileReader(filePathCSVImage);
         String[] lines = csvFile.split("\n");
         int[][] mainMatrix = matrixFormater(lines);
-        if (mainMatrix == null) {
-            return null;
-        }
-        if (!matrixVerifier(mainMatrix))
-            return null;
+
         return mainMatrix;
     }
 
@@ -343,8 +343,7 @@ public class Main {
             int[][] rawMainMatrix,
             double[][] rebuiltMatrix) throws IOException {
 
-        System.out.println();
-        System.out.println("-----------------------------------------------");
+
         System.out.println("Spectral Decomposition Results:");
         System.out.println("-----------------------------------------------");
         System.out.printf("Number of Eigenvalues Used: %d%n", numberOfValues);
