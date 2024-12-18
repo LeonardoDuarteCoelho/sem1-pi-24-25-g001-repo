@@ -11,7 +11,7 @@ public class MainFunc2 {
         float[][] matrixFinal = allMatrixToVector();
    }
 
-    private static float[][] allMatrixToVector() throws FileNotFoundException {
+    public static float[][] allMatrixToVector() throws FileNotFoundException {
         File[] files = new File("examples/exemploMatrizesImagensCSVFuncionalidades2e3").listFiles();
         File[] filesCSV= CSVFileDetector(files);
         int fileCounter = 0;
