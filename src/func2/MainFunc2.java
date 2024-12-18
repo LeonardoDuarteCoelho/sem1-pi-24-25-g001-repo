@@ -8,10 +8,10 @@ import java.util.Arrays;
 
 public class MainFunc2 {
     public static void main(String[] args) throws FileNotFoundException {
-        String[][] matrixFinal = allMatrixToVector();
+        float[][] matrixFinal = allMatrixToVector();
    }
 
-    private static String[][] allMatrixToVector() throws FileNotFoundException {
+    private static float[][] allMatrixToVector() throws FileNotFoundException {
         File[] files = new File("examples/exemploMatrizesImagensCSVFuncionalidades2e3").listFiles();
         File[] filesCSV= CSVFileDetector(files);
         int fileCounter = 0;
@@ -27,13 +27,23 @@ public class MainFunc2 {
             matrixAll[i] = arrayMatrixAll[i].split(" ");
         }
         System.out.println("matrixAll = " + Arrays.deepToString(matrixAll));
-        String[][] matrixAllVertical = new String[matrixAll[0].length][matrixAll.length];
+        String[][] StringmatrixAllVertical = new String[matrixAll[0].length][matrixAll.length];
         for (int i = 0; i < matrixAll[0].length; i++) {
             for (int j = 0; j < matrixAll.length; j++) {
-                matrixAllVertical[i][j] = matrixAll[j][i];
+                StringmatrixAllVertical[i][j] = matrixAll[j][i];
             }
         }
-        return matrixAllVertical;
+        return stringToFloat(StringmatrixAllVertical);
+    }
+
+    private static float[][] stringToFloat(String[][] stringmatrixAllVertical) {
+        float[][] matrixFinal = new float[stringmatrixAllVertical.length][stringmatrixAllVertical[0].length];
+        for (int i = 0; i < stringmatrixAllVertical.length; i++) {
+            for (int j = 0; j < stringmatrixAllVertical[0].length; j++) {
+                matrixFinal[i][j] = Float.parseFloat(stringmatrixAllVertical[i][j]);
+            }
+        }
+        return matrixFinal;
     }
 
     private static File[] CSVFileDetector(File[] files) {
