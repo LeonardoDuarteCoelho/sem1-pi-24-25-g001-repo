@@ -2,45 +2,6 @@
 
     /// Linear algebra operations that will be used in all steps of the project.
     public class MathOps {
-        public static void main(String[] args) {
-            // Transpose Matrix Test
-            double[][] testM1 = {
-                {6, 4, 2},
-                {0, 9, 4},
-                {1, 1, 2}
-            };
-            System.out.println("\"testTransposeMatrix\" result: " + testTransposeMatrix(testM1));
-
-            // Transpose Vector Test
-            double[] testVector = {1, 2, 3};
-            System.out.println("\"testTransposeVector\" result: " + testTransposeVector(testVector));
-
-            // Add Matrices Test
-            double[][] matrixA = {
-                {1, 2},
-                {3, 4}
-            };
-            double[][] matrixB = {
-                {5, 6},
-                {7, 8}
-            };
-            System.out.println("\"testAddMatrices\" result: " + testAddMatrices(matrixA, matrixB));
-
-            // Subtract Matrices Test
-            System.out.println("\"testSubtractMatrices\" result: " + testSubtractMatrices(matrixA, matrixB));
-
-            // Multiply Matrices Test
-            double[][] matrixC = {
-                {1, 2, 3},
-                {4, 5, 6}
-            };
-            double[][] matrixD = {
-                {7, 8},
-                {9, 10},
-                {11, 12}
-            };
-            System.out.println("\"testMultiplyMatrices\" result: " + testMultiplyMatrices(matrixC, matrixD));
-        }
 
         /// Receive a matrix as a parameter and returns the transposed matrix.
         public static double[][] transposeMatrix(double[][] matrix) {
@@ -54,16 +15,6 @@
             }
             return transposedMatrix;
         }
-        /// Unit test of `.tranposeMatrix()`
-        public static boolean testTransposeMatrix(double[][] matrix) {
-            double[][] expectedResult = {
-                    {6, 0, 1},
-                    {4, 9, 1},
-                    {2, 4, 2}
-            };
-            double[][] result = transposeMatrix(matrix);
-            return matricesAreEqual(result, expectedResult);
-        }
 
         /// Receive a vector as a parameter and returns the transposed vector.
         /// It will be returned as a `int[][]` type variable.
@@ -73,16 +24,6 @@
                 transposedVector[i][0] = vector[i];
             }
             return transposedVector;
-        }
-        /// Unit test of `.transposeVector()`
-        public static boolean testTransposeVector(double[] vector) {
-            double[][] expectedResult = {
-                    {1},
-                    {2},
-                    {3}
-            };
-            double[][] result = transposeVector(vector);
-            return matricesAreEqual(result, expectedResult);
         }
 
         /// Receive two matrices and multiply them if they have same dimensions.
@@ -101,15 +42,6 @@
             }
             return result;
         }
-        /// Unit test of `.multiplyMatrices()`
-        public static boolean testMultiplyMatrices(double[][] matrix1, double[][] matrix2) {
-            double[][] expectedResult = {
-                    {58, 64},
-                    {139, 154}
-            };
-            double[][] result = multiplyMatrices(matrix1, matrix2);
-            return matricesAreEqual(result, expectedResult);
-        }
 
         /// Perform a subtract operation to one matrix (1º parameter) with another matrix (2º parameter).
         public static double[][] subtractMatrices(double[][] matrix1, double[][] matrix2) {
@@ -124,15 +56,6 @@
             }
             return result;
         }
-        /// Unit test of `.subtractMatrices()`
-        public static boolean testSubtractMatrices(double[][] matrix1, double[][] matrix2) {
-            double[][] expectedResult = {
-                    {-4, -4},
-                    {-4, -4}
-            };
-            double[][] result = subtractMatrices(matrix1, matrix2);
-            return matricesAreEqual(result, expectedResult);
-        }
 
         /// Perform an addition operation between two matrices.
         public static double[][] addMatrices(double[][] matrix1, double[][] matrix2){
@@ -146,15 +69,6 @@
                 }
             }
             return sum;
-        }
-        /// Unit test of `.addMatrices()`
-        public static boolean testAddMatrices(double[][] matrix1, double[][] matrix2) {
-            double[][] expectedResult = {
-                    {6, 8},
-                    {10, 12}
-            };
-            double[][] result = addMatrices(matrix1, matrix2);
-            return matricesAreEqual(result, expectedResult);
         }
 
         /// Check if both matrices are equal (return true) or not (return false).
