@@ -1,0 +1,191 @@
+package tester;
+
+import org.apache.commons.math3.linear.EigenDecomposition;
+import org.apache.commons.math3.linear.MatrixUtils;
+import org.apache.commons.math3.linear.RealMatrix;
+
+import static func3.EuclideanDistance.calculateEuclideanDistance;
+import static mathops.MathOps.*;
+import static func1.SpectralDecomposition.*;
+
+public class UnitTests {
+    public static void main(String[] args) {
+        // Transpose Matrix Test
+        System.out.println("\"testTransposeMatrix\" result: " + testTransposeMatrix());
+        // Transpose Vector Test
+        System.out.println("\"testTransposeVector\" result: " + testTransposeVector());
+        // Add Matrices Test
+        System.out.println("\"testAddMatrices\" result: " + testAddMatrices());
+        // Subtract Matrices Test
+        System.out.println("\"testSubtractMatrices\" result: " + testSubtractMatrices());
+        // Multiply Matrices Test
+        System.out.println("\"testMultiplyMatrices\" result: " + testMultiplyMatrices());
+        // Convert Integer to Double Matrix Test
+        System.out.println("\"testConvertToDoubleMatrix\" result: " + testConvertToDoubleMatrix());
+        // Get Matrix Eigenvalues Test
+        System.out.println("\"testGetEigenvaluesMatrix\" result: " + testGetEigenvaluesMatrix());
+        // Get Matrix Eigenvectors Test
+        System.out.println("\"testGetEigenvectorsMatrix\" result: " + testGetEigenvectorsMatrix());
+        // Calculate Mean Absolute Error Test
+        System.out.println("\"testCalculateMAE\" result: " + testCalculateMAE());
+        // Calculate Euclidean Distance Test
+        System.out.println("\"testCalculateEuclideanDistance\" result: " + testCalculateEuclideanDistance());
+    }
+
+    // ---------------------------------------- MathOps ---------------------------------------- //
+
+    /// Unit test of `MathOps.tranposeMatrix()`
+    public static boolean testTransposeMatrix() {
+        double[][] input = {
+            {6, 4, 2},
+            {0, 9, 4},
+            {1, 1, 2}
+        };
+        double[][] expectedResult = {
+            {6, 0, 1},
+            {4, 9, 1},
+            {2, 4, 2}
+        };
+        double[][] result = transposeMatrix(input);
+        return matricesAreEqual(result, expectedResult);
+    }
+
+    /// Unit test of `MathOps.transposeVector()`
+    public static boolean testTransposeVector() {
+        double[] input = {1, 2, 3};
+        double[][] expectedResult = {
+            {1},
+            {2},
+            {3}
+        };
+        double[][] result = transposeVector(input);
+        return matricesAreEqual(result, expectedResult);
+    }
+
+    /// Unit test of `MathOps.multiplyMatrices()`
+    public static boolean testMultiplyMatrices() {
+        double[][] input1 = {
+            {1, 2, 3},
+            {4, 5, 6}
+        };
+        double[][] input2 = {
+            {7, 8},
+            {9, 10},
+            {11, 12}
+        };
+        double[][] expectedResult = {
+            {58, 64},
+            {139, 154}
+        };
+        double[][] result = multiplyMatrices(input1, input2);
+        return matricesAreEqual(result, expectedResult);
+    }
+
+    /// Unit test of `MathOps.subtractMatrices()`
+    public static boolean testSubtractMatrices() {
+        double[][] input1 = {
+            {1, 2},
+            {3, 4}
+        };
+        double[][] input2 = {
+            {5, 6},
+            {7, 8}
+        };
+        double[][] expectedResult = {
+            {-4, -4},
+            {-4, -4}
+        };
+        double[][] result = subtractMatrices(input1, input2);
+        return matricesAreEqual(result, expectedResult);
+    }
+
+    /// Unit test of `MathOps.addMatrices()`
+    public static boolean testAddMatrices() {
+        double[][] input1 = {
+            {1, 2},
+            {3, 4}
+        };
+        double[][] input2 = {
+            {5, 6},
+            {7, 8}
+        };
+        double[][] expectedResult = {
+            {6, 8},
+            {10, 12}
+        };
+        double[][] result = addMatrices(input1, input2);
+        return matricesAreEqual(result, expectedResult);
+    }
+
+    // ---------------------------------------- SpectralDecomposition ---------------------------------------- //
+
+    /// Unit test of `SpectralDecomposition.convertToDoubleMatrix()`
+    public static boolean testConvertToDoubleMatrix() {
+        int[][] input = {
+            {1, 2},
+            {3, 4}
+        };
+        double[][] expectedResult = {
+            {1.0, 2.0},
+            {3.0, 4.0}
+        };
+        double[][] result = convertToDoubleMatrix(input);
+        return matricesAreEqual(result, expectedResult);
+    }
+
+    /// Unit test of `SpectralDecomposition.getEigenvaluesMatrix()`
+    public static boolean testGetEigenvaluesMatrix() {
+        double[][] matrixData = {
+            {4, 0},
+            {0, 9}
+        };
+        RealMatrix matrix = MatrixUtils.createRealMatrix(matrixData);
+        EigenDecomposition decomposition = new EigenDecomposition(matrix);
+        double[][] result = getEigenvaluesMatrix(decomposition);
+        double[][] expectedResult = {
+            {4.0, 0.0},
+            {0.0, 9.0}
+        };
+        return matricesAreEqual(result, expectedResult);
+    }
+
+    /// Unit test of `SpectralDecomposition.getEigenvectorsMatrix()`
+    public static boolean testGetEigenvectorsMatrix() {
+        double[][] matrixData = {
+            {4, 0},
+            {0, 9}
+        };
+        RealMatrix matrix = MatrixUtils.createRealMatrix(matrixData);
+        EigenDecomposition decomposition = new EigenDecomposition(matrix);
+        double[][] result = getEigenvectorsMatrix(decomposition);
+        double[][] expectedResult = {
+            {1.0, 0.0},
+            {0.0, 1.0}
+        };
+        return matricesAreEqual(result, expectedResult);
+    }
+
+    /// Unit test of `SpectralDecomposition.calculateMAE()`
+    public static boolean testCalculateMAE() {
+        int[][] originalMatrix = {
+            {1, 2},
+            {3, 4}
+        };
+        double[][] rebuiltMatrix = {
+            {1.1, 1.9},
+            {3.0, 4.2}
+        };
+        double result = calculateMAE(originalMatrix, rebuiltMatrix);
+        double expectedResult = 0.1;
+        return result == expectedResult;
+    }
+
+    /// Unit test of `EuclideanDistance.calculateEuclideanDistance()`
+    public static boolean testCalculateEuclideanDistance() {
+        double[] input1 = {1.5, 2.1};
+        double[] input2 = {0.8, 1.3};
+        double result = calculateEuclideanDistance(input1, input2);
+        double expectedResult = 1.063014581273465;
+        return result == expectedResult;
+    }
+}
