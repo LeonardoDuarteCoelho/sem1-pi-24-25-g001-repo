@@ -170,7 +170,7 @@ public class Main {
         return doubleMatrix;
     }
 
-    private static String csvFileReader(File filePathCSVImage) throws FileNotFoundException {
+    public static String csvFileReader(File filePathCSVImage) throws FileNotFoundException {
         Scanner inputFile = new Scanner(filePathCSVImage);
         StringBuilder fullMatrixBuilt = new StringBuilder();
         while (inputFile.hasNext()) {
