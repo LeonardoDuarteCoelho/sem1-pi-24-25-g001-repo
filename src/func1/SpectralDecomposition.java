@@ -28,7 +28,7 @@ public class SpectralDecomposition {
 
         int numberOfValues = getUserInput(mainMatrix[0].length);
         if (numberOfValues <= 0) {
-            throw new IllegalArgumentException ("ERROR: Number of eigenvalues must be GREATER than 0 and LESS OR EQUAL than the number of columns!");
+            System.out.println("ERROR: Number of eigenvalues must be GREATER than 0 and LESS OR EQUAL than the number of columns!");
         } else {
             double[][] rebuiltMatrix = performSpectralDecomposition(rawMainMatrix, numberOfValues);
             outputPrinter(numberOfValues,eigenvaluesArray,eigenvectorsArray,rawMainMatrix,rebuiltMatrix,sortedIndices);
@@ -36,7 +36,7 @@ public class SpectralDecomposition {
     }
 
     /// Converts an Integer Matrix into a Double Matrix
-    private static double[][] convertToDoubleMatrix(int[][] rawMatrix) {
+    public static double[][] convertToDoubleMatrix(int[][] rawMatrix) {
         int rows = rawMatrix.length;
         int columns = rawMatrix[0].length;
         double[][] doubleMatrix = new double[rows][columns];
@@ -49,7 +49,7 @@ public class SpectralDecomposition {
     }
 
     /// Gets valid user input for the number of eigenvalues
-    private static int getUserInput(int maxEigenvalues) {
+    public static int getUserInput(int maxEigenvalues) {
         Scanner input = new Scanner(System.in);
         System.out.println("Insert the number of Eigenvalues you want to use:");
         if (!input.hasNextInt()) {
@@ -80,9 +80,9 @@ public class SpectralDecomposition {
         return transposeMatrix(eigenvectorsArray);
     }
 
-    /// Computes the absolute value of each eigenvalue.
-    /// Sorts the indices of the eigenvalues based on their absolute values in descending order.
-    private static int[] getSortedIndicesByAbsoluteEigenvalues(double[][] eigenvaluesArray) {
+    /// Computes the absolute value of each eigenvalue. Sorts the indices of the eigenvalues
+    /// based on their absolute values in descending order.
+    public static int[] getSortedIndicesByAbsoluteEigenvalues(double[][] eigenvaluesArray) {
         int size = eigenvaluesArray.length;
         double[] absoluteEigenvalues = new double[size];
         int[] indices = new int[size];
@@ -103,8 +103,8 @@ public class SpectralDecomposition {
         return indices;
     }
 
-    /// The selectTopK method extracts the top numberOfValues columns from a 2D array based on the provided sortedIndices.
-    /// It creates a new matrix containing these columns while preserving the row structure.
+    /// The selectTopK method extracts the top numberOfValues columns from a 2D array based on the
+    /// provided sortedIndices. It creates a new matrix containing these columns while preserving the row structure.
     private static double[][] selectTopK(double[][] array, int numberOfValues, int[] sortedIndices) {
         int rows = array.length;
         double[][] selectedMatrix = new double[rows][numberOfValues];
@@ -116,8 +116,9 @@ public class SpectralDecomposition {
         return selectedMatrix;
     }
 
-    /// The selectEigenvaluesMatrix method extracts the top numberOfValues eigenvalues from the provided eigenvaluesArray using the indices from sortedIndices.
-    /// It constructs a new matrix with these selected eigenvalues on the diagonal, retaining their significance.
+    /// The selectEigenvaluesMatrix method extracts the top numberOfValues eigenvalues from the provided eigenvaluesArray
+    /// using the indices from sortedIndices. It constructs a new matrix with these selected eigenvalues on the diagonal,
+    /// retaining their significance.
     private static double[][] selectEigenvaluesMatrix(double[][] eigenvaluesArray, int numberOfValues, int[] sortedIndices) {
         double[][] selectedMatrix = new double[numberOfValues][numberOfValues];
         for (int i = 0; i < numberOfValues; i++) {
