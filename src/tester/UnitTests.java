@@ -4,6 +4,7 @@ import org.apache.commons.math3.linear.EigenDecomposition;
 import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
 
+import static func3.EuclideanDistance.calculateEuclideanDistance;
 import static mathops.MathOps.*;
 import static func1.SpectralDecomposition.*;
 
@@ -27,6 +28,8 @@ public class UnitTests {
         System.out.println("\"testGetEigenvectorsMatrix\" result: " + testGetEigenvectorsMatrix());
         // Calculate Mean Absolute Error Test
         System.out.println("\"testCalculateMAE\" result: " + testCalculateMAE());
+        // Calculate Euclidean Distance Test
+        System.out.println("\"testCalculateEuclideanDistance\" result: " + testCalculateEuclideanDistance());
     }
 
     // ---------------------------------------- MathOps ---------------------------------------- //
@@ -59,7 +62,7 @@ public class UnitTests {
         return matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `.multiplyMatrices()`
+    /// Unit test of `MathOps.multiplyMatrices()`
     public static boolean testMultiplyMatrices() {
         double[][] input1 = {
             {1, 2, 3},
@@ -78,7 +81,7 @@ public class UnitTests {
         return matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `.subtractMatrices()`
+    /// Unit test of `MathOps.subtractMatrices()`
     public static boolean testSubtractMatrices() {
         double[][] input1 = {
             {1, 2},
@@ -96,7 +99,7 @@ public class UnitTests {
         return matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `.addMatrices()`
+    /// Unit test of `MathOps.addMatrices()`
     public static boolean testAddMatrices() {
         double[][] input1 = {
             {1, 2},
@@ -162,7 +165,7 @@ public class UnitTests {
         return matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `.calculateMAE()`
+    /// Unit test of `SpectralDecomposition.calculateMAE()`
     public static boolean testCalculateMAE() {
         int[][] originalMatrix = {
             {1, 2},
@@ -174,6 +177,15 @@ public class UnitTests {
         };
         double result = calculateMAE(originalMatrix, rebuiltMatrix);
         double expectedResult = 0.1;
+        return result == expectedResult;
+    }
+
+    /// Unit test of `EuclideanDistance.calculateEuclideanDistance()`
+    public static boolean testCalculateEuclideanDistance() {
+        double[] input1 = {1.5, 2.1};
+        double[] input2 = {0.8, 1.3};
+        double result = calculateEuclideanDistance(input1, input2);
+        double expectedResult = 1.063014581273465;
         return result == expectedResult;
     }
 }
