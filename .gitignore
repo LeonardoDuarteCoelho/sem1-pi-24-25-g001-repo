@@ -3,7 +3,6 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 *.xml
-/src/tester
 
 ### Eclipse ###
 .apt_generated
@@ -30,4 +29,3 @@ bin/
 ### Mac OS ###
 .DS_Store
 src/Output/rebuiltMatrix.csv
-src/tester/Main.java
