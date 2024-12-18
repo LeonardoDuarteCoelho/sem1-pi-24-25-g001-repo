@@ -27,13 +27,18 @@ public class MainFunc2 {
             matrixAll[i] = arrayMatrixAll[i].split(" ");
         }
         System.out.println("matrixAll = " + Arrays.deepToString(matrixAll));
-        String[][] StringmatrixAllVertical = new String[matrixAll[0].length][matrixAll.length];
-        for (int i = 0; i < matrixAll[0].length; i++) {
-            for (int j = 0; j < matrixAll.length; j++) {
-                StringmatrixAllVertical[i][j] = matrixAll[j][i];
+        String[][] StringmatrixAllVertical = matrixTransposer(matrixAll);
+        return stringToFloat(StringmatrixAllVertical);
+    }
+
+    public static String[][] matrixTransposer(String[][] matrix) {
+        String[][] matrixTransposed = new String[matrix[0].length][matrix.length];
+        for (int i = 0; i < matrix[0].length; i++) {
+            for (int j = 0; j < matrix.length; j++) {
+                matrixTransposed[i][j] = matrix[j][i];
             }
         }
-        return stringToFloat(StringmatrixAllVertical);
+        return matrixTransposed;
     }
 
     private static float[][] stringToFloat(String[][] stringmatrixAllVertical) {
