@@ -47,7 +47,7 @@ public class Eigenfaces {
         }
     }
 
-    private static float[] calculateMeanFace(float[][] matrixAllImages) {
+    public static double[] calculateMeanFace(double[][] matrixAllImages) {
         int numImages = matrixAllImages[0].length;
         int imageVetorSize = matrixAllImages.length;
 
