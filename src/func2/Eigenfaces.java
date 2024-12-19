@@ -10,7 +10,7 @@ import java.util.Scanner;
 public class Eigenfaces {
     public static void main(String[] args) throws FileNotFoundException {
         // Example, replace with a method to bring in the array of already defined images
-        float[][] images = MainFunc2.allMatrixToVector(); // Image 3
+        double[][] images = MainFunc2.allMatrixToVector(); // Image 3
 
         // Get the number of eigenfaces from the user
         Scanner scanner = new Scanner(System.in);
@@ -18,33 +18,33 @@ public class Eigenfaces {
         int numberEigenfaces = scanner.nextInt();
 
         // 1) Calculate mean face
-        float[] meanFace = calculateMeanFace(images);
+        double[] meanFace = calculateMeanFace(images);
 
         // 2) Center images, subtracting mean face
-        float[][] centeredImages = calculateCenteredImages(images, meanFace);
+        double[][] centeredImages = calculateCenteredImages(images, meanFace);
 
         // 3) Calculate the Covariance Matrix
-        float[][] covarianceMatrix = calculateCovarianceMatrix(centeredImages);
+        double[][] covarianceMatrix = calculateCovarianceMatrix(centeredImages);
 
         // 4) Do eigen decomposition
         double[][] eigenfaces = performEigenDecomposition(covarianceMatrix);
 
         // 5) Select the top eigenfaces based on user input
-        float[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numberEigenfaces);
+        double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numberEigenfaces);
 
         // 6) Project the centered images onto selected eigenfaces
-        float[][] projections = projectEigenfaces(centeredImages, selectedEigenfaces);
+        double[][] projections = projectEigenfaces(centeredImages, selectedEigenfaces);
 
     }
 
-    private static float[] calculateMeanFace(float[][] images) {
+    public static double[] calculateMeanFace(double[][] images) {
         int numImages = images.length;
         int imageSize = images[0].length;
 
-        float[] meanFace = new float[imageSize];
+        double[] meanFace = new double[imageSize];
 
         // Sum of the pixel values
-        for (float[] image : images) {
+        for (double[] image : images) {
             for (int i = 0; i < imageSize; i++) {
                 meanFace[i] += image[i];
             }
@@ -58,11 +58,11 @@ public class Eigenfaces {
         return meanFace;
     }
 
-    private static float[][] calculateCenteredImages(float[][] images, float[] meanFace) {
+    public static double[][] calculateCenteredImages(double[][] images, double[] meanFace) {
         int numImages = images.length;
         int imageSize = images[0].length;
 
-        float[][] centeredImages = new float[numImages][imageSize];
+        double[][] centeredImages = new double[numImages][imageSize];
 
         // Subtract mean face from every image
         for (int i = 0; i < numImages; i++) {
@@ -74,16 +74,16 @@ public class Eigenfaces {
         return centeredImages;
     }
 
-    private static float[][] calculateCovarianceMatrix(float[][] centeredImages) {
+    public static double[][] calculateCovarianceMatrix(double[][] centeredImages) {
         int numImages = centeredImages.length;
         int imageSize = centeredImages[0].length;
 
-        float[][] covarianceMatrix = new float[imageSize][imageSize];
+        double[][] covarianceMatrix = new double[imageSize][imageSize];
 
         // Calculating the covariance using the method C = (X * X^T) / N
         for (int i = 0; i < imageSize; i++) {
             for (int j = 0; j < imageSize; j++) {
-                float sum = 0.0F;
+                double sum = 0.0;
                 for (int k = 0; k < numImages; k++) {
                     sum += centeredImages[k][i] * centeredImages[k][j];
                 }
@@ -94,12 +94,12 @@ public class Eigenfaces {
         return covarianceMatrix;
     }
 
-    private static double[][] performEigenDecomposition(float[][] covarianceMatrix) {
+    public static double[][] performEigenDecomposition(double[][] covarianceMatrix) {
         int rows = covarianceMatrix.length;
         int cols = covarianceMatrix[0].length;
         double[][] doubleCovarianceMatrix = new double[rows][cols];
 
-        // Convert each element from float to double
+        // Convert each element from double to double (redundant but kept for consistency)
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
                 doubleCovarianceMatrix[i][j] = covarianceMatrix[i][j];
@@ -116,7 +116,7 @@ public class Eigenfaces {
         return eigenDecomposition.getV().getData();
     }
 
-    private static float[][] selectTopKEigenfaces(double[][] eigenfaces, int k) {
+    public static double[][] selectTopKEigenfaces(double[][] eigenfaces, int k) {
         int numEigenfaces = eigenfaces[0].length;
 
         // Verifies that k is within the valid range
@@ -125,26 +125,26 @@ public class Eigenfaces {
         }
 
         // Select the top k eigenfaces (eigenvectors)
-        float[][] selectedEigenfaces = new float[eigenfaces.length][k];
+        double[][] selectedEigenfaces = new double[eigenfaces.length][k];
         for (int i = 0; i < eigenfaces.length; i++) {
             for (int j = 0; j < k; j++) {
-                selectedEigenfaces[i][j] = (float) eigenfaces[i][j];
+                selectedEigenfaces[i][j] = eigenfaces[i][j];
             }
         }
 
         return selectedEigenfaces;
     }
 
-    private static float[][] projectEigenfaces(float[][] centeredImages, float[][] selectedEigenfaces) {
+    public static double[][] projectEigenfaces(double[][] centeredImages, double[][] selectedEigenfaces) {
         int numImages = centeredImages.length;
         int numEigenfaces = selectedEigenfaces[0].length;
 
-        float[][] projections = new float[numImages][numEigenfaces];
+        double[][] projections = new double[numImages][numEigenfaces];
 
         // Project each centered image onto the selected eigenfaces
-        for (int i = 0; i < numImages; i++) {         // Loop over images
-            for (int j = 0; j < numEigenfaces; j++) { // Loop over eigenfaces
-                projections[i][j] = 0.0F;             // Initialize weight
+        for (int i = 0; i < numImages; i++) {                        // Loop over images
+            for (int j = 0; j < numEigenfaces; j++) {                // Loop over eigenfaces
+                projections[i][j] = 0.0;                             // Initialize weight
                 for (int k = 0; k < centeredImages[0].length; k++) { // Dot product
                     projections[i][j] += centeredImages[i][k] * selectedEigenfaces[k][j];
                 }

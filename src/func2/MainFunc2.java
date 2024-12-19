@@ -8,10 +8,10 @@ import java.util.Arrays;
 
 public class MainFunc2 {
     public static void main(String[] args) throws FileNotFoundException {
-        float[][] matrixFinal = allMatrixToVector();
+        double[][] matrixFinal = allMatrixToVector();
    }
 
-    public static float[][] allMatrixToVector() throws FileNotFoundException {
+    public static double[][] allMatrixToVector() throws FileNotFoundException {
         File[] files = new File("examples/exemploMatrizesImagensCSVFuncionalidades2e3").listFiles();
         File[] filesCSV= CSVFileDetector(files);
         int fileCounter = 0;
@@ -28,7 +28,7 @@ public class MainFunc2 {
         }
         System.out.println("matrixAll = " + Arrays.deepToString(matrixAll));
         String[][] StringmatrixAllVertical = matrixTransposer(matrixAll);
-        return stringToFloat(StringmatrixAllVertical);
+        return stringToDouble(StringmatrixAllVertical);
     }
 
     public static String[][] matrixTransposer(String[][] matrix) {
@@ -41,11 +41,11 @@ public class MainFunc2 {
         return matrixTransposed;
     }
 
-    private static float[][] stringToFloat(String[][] stringmatrixAllVertical) {
-        float[][] matrixFinal = new float[stringmatrixAllVertical.length][stringmatrixAllVertical[0].length];
-        for (int i = 0; i < stringmatrixAllVertical.length; i++) {
-            for (int j = 0; j < stringmatrixAllVertical[0].length; j++) {
-                matrixFinal[i][j] = Float.parseFloat(stringmatrixAllVertical[i][j]);
+    public static double[][] stringToDouble(String[][] stringMatrixAllVertical) {
+        double[][] matrixFinal = new double[stringMatrixAllVertical.length][stringMatrixAllVertical[0].length];
+        for (int i = 0; i < stringMatrixAllVertical.length; i++) {
+            for (int j = 0; j < stringMatrixAllVertical[0].length; j++) {
+                matrixFinal[i][j] = Double.parseDouble(stringMatrixAllVertical[i][j]);
             }
         }
         return matrixFinal;
