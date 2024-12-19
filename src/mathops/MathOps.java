@@ -29,51 +29,63 @@
         /// Receive two matrices and multiply them if they have same dimensions.
         /// If not, method doesn't multiply the matrices and returns an error.
         public static double[][] multiplyMatrices(double[][] matrix1, double[][] matrix2) {
-            checkMatricesDimensionsForMultiplication(matrix1, matrix2);
-            int nRows = matrix1.length;
-            int nColumns = matrix2[0].length;
-            double[][] result = new double[nRows][nColumns];
-            for (int i = 0; i < nRows; i++) {
-                for (int j = 0; j < nColumns; j++) {
-                    for (int k = 0; k < matrix2.length; k++) {
-                        result[i][j] += matrix1[i][k] * matrix2[k][j];
+            if (checkMatricesDimensionsForMultiplication(matrix1, matrix2)) {
+                int nRows = matrix1.length;
+                int nColumns = matrix2[0].length;
+                double[][] result = new double[nRows][nColumns];
+                for (int i = 0; i < nRows; i++) {
+                    for (int j = 0; j < nColumns; j++) {
+                        for (int k = 0; k < matrix2.length; k++) {
+                            result[i][j] += matrix1[i][k] * matrix2[k][j];
+                        }
                     }
                 }
+                return result;
+            } else {
+                System.out.println("ERROR: The matrices dimensions don't allow for multiplication.");
+                return null;
             }
-            return result;
         }
 
         /// Perform a subtract operation to one matrix (1º parameter) with another matrix (2º parameter).
         public static double[][] subtractMatrices(double[][] matrix1, double[][] matrix2) {
-            checkMatricesDimensions(matrix1, matrix2);
-            int rows = matrix1.length;
-            int cols = matrix1[0].length;
-            double[][] result = new double[rows][cols];
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    result[i][j] = matrix1[i][j] - matrix2[i][j];
+            if (checkMatricesDimensions(matrix1, matrix2)) {
+                int rows = matrix1.length;
+                int cols = matrix1[0].length;
+                double[][] result = new double[rows][cols];
+                for (int i = 0; i < rows; i++) {
+                    for (int j = 0; j < cols; j++) {
+                        result[i][j] = matrix1[i][j] - matrix2[i][j];
+                    }
                 }
+                return result;
+            } else {
+                System.out.println("ERROR: The matrices have different dimensions and therefore cannot subtract each other.");
+                return null;
             }
-            return result;
         }
 
         /// Perform an addition operation between two matrices.
         public static double[][] addMatrices(double[][] matrix1, double[][] matrix2){
-            checkMatricesDimensions(matrix1, matrix2);
-            int rows = matrix1.length;
-            int cols = matrix1[0].length;
-            double[][] sum = new double[rows][cols];
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    sum[i][j] = matrix1[i][j] + matrix2[i][j];
+            if (checkMatricesDimensions(matrix1, matrix2)) {
+                int rows = matrix1.length;
+                int cols = matrix1[0].length;
+                double[][] result = new double[rows][cols];
+                for (int i = 0; i < rows; i++) {
+                    for (int j = 0; j < cols; j++) {
+                        result[i][j] = matrix1[i][j] + matrix2[i][j];
+                    }
                 }
+                return result;
+            } else {
+                System.out.println("ERROR: The matrices have different dimensions and therefore cannot add each other.");
+                return null;
             }
-            return sum;
         }
 
         /// Check if both matrices are equal (return true) or not (return false).
         public static boolean matricesAreEqual(double[][] matrix1, double[][] matrix2) {
-            if (matrix1.length != matrix2.length || matrix1[0].length != matrix2[0].length) {
+            if (!checkMatricesDimensions(matrix1, matrix2)) {
                 return false;
             }
             for (int i = 0; i < matrix1.length; i++) {
@@ -86,22 +98,36 @@
             return true;
         }
 
-        /// Checks if two matrices have the same dimensions.
-        public static void checkMatricesDimensions(double[][] matrix1, double[][] matrix2) {
-            if (matrix1.length != matrix2.length || matrix1[0].length != matrix2[0].length) {
-                throw new IllegalArgumentException ("The matrices have different dimensions.");
+        /// Check if both vectors are equal (return true) or not (return false).
+        public static boolean vectorsAreEqual(double[] vector1, double[] vector2) {
+            if (!checkVectorsDimensions(vector1, vector2)) {
+                return false;
             }
+            for (int i = 0; i < vector1.length; i++) {
+                if (vector1[i] != vector2[i]) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// Checks if two matrices have the same dimensions.
+        public static boolean checkMatricesDimensions(double[][] matrix1, double[][] matrix2) {
+            return matrix1.length == matrix2.length && matrix1[0].length == matrix2[0].length;
+        }
+
+        /// Checks if two vectors have the same dimensions.
+        public static boolean checkVectorsDimensions(double[] vector1, double[] vector2) {
+            return vector1.length == vector2.length;
         }
 
         /// Check if matrices are compatible for multiplication, considering that the first matrix (1º parameter)
         /// has the same number of columns than the numbers of rows of the second matrix (2º parameter).
-        public static void checkMatricesDimensionsForMultiplication(double[][] matrix1, double[][] matrix2) {
-            if (matrix1[0].length != matrix2.length) {
-                throw new IllegalArgumentException ("The matrices cannot perform this multiplication operation.");
-            }
+        public static boolean checkMatricesDimensionsForMultiplication(double[][] matrix1, double[][] matrix2) {
+            return matrix1[0].length == matrix2.length;
         }
 
-        /// DEBUG METHOD - TO BE REMOVED!
+        /// Print into the console a matrix
         public static void printMatrix(double[][] matrix) {
             for (double[] row : matrix) {
                 for (double value : row) {
@@ -111,12 +137,39 @@
             }
             System.out.println();
         }
-        //Calculation of the norm
-        public static double normCalculation (double []vector){
+
+        /// Perform the norm calculation of a vector
+        public static double normCalculation(double []vector){
             double sum = 0;
             for (int i = 0; i < vector.length; i++) {
                 sum += vector[i] * vector[i];
             }
             return Math.sqrt(sum);
+        }
+
+        /// Convert `String[][]` to `float[][]`
+        public static double[][] stringToDouble(String[][] stringArr) {
+            int rows = stringArr.length;
+            int cols = stringArr[0].length;
+            double[][] matrixFinal = new double[rows][cols];
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < cols; j++) {
+                    matrixFinal[i][j] = Double.parseDouble(stringArr[i][j]);
+                }
+            }
+            return matrixFinal;
+        }
+
+        /// Convert `float[][]` to `String[][]`
+        public static String[][] doubleToString(float[][] floatArr) {
+            int rows = floatArr.length;
+            int cols = floatArr[0].length;
+            String[][] stringArray = new String[rows][cols];
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < cols; j++) {
+                    stringArray[i][j] = String.valueOf(floatArr[i][j]);
+                }
+            }
+            return stringArray;
         }
     }

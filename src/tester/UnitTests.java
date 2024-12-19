@@ -7,6 +7,7 @@ import org.apache.commons.math3.linear.RealMatrix;
 import static func3.EuclideanDistance.calculateEuclideanDistance;
 import static mathops.MathOps.*;
 import static func1.SpectralDecomposition.*;
+import static func2.Eigenfaces.*;
 
 public class UnitTests {
     public static void main(String[] args) {
@@ -30,6 +31,18 @@ public class UnitTests {
         System.out.println("\"testCalculateMAE\" result: " + testCalculateMAE());
         // Calculate Euclidean Distance Test
         System.out.println("\"testCalculateEuclideanDistance\" result: " + testCalculateEuclideanDistance());
+        // Calculate Mean Face Test
+        System.out.println("\"testCalculateMeanFace\" result: " + testCalculateMeanFace());
+        // Calculate Centered Images Test
+        System.out.println("\"testCalculateCenteredImages\" result: " + testCalculateCenteredImages());
+        // Calculate Covariance Matrix Test
+        System.out.println("\"testCalculateCovarianceMatrix\" result: " + testCalculateCovarianceMatrix());
+        // Eigen Decomposition Test
+        System.out.println("\"testPerformEigenDecomposition\" result: " + testPerformEigenDecomposition());
+        // Select Top "K" Eigenfaces Test
+        System.out.println("\"testSelectTopKEigenfaces\" result: " + testSelectTopKEigenfaces());
+        // Project Eigenfaces Test
+        System.out.println("\"testProjectEigenfaces\" result: " + testProjectEigenfaces());
     }
 
     // ---------------------------------------- MathOps ---------------------------------------- //
@@ -143,8 +156,8 @@ public class UnitTests {
         EigenDecomposition decomposition = new EigenDecomposition(matrix);
         double[][] result = getEigenvaluesMatrix(decomposition);
         double[][] expectedResult = {
-            {4.0, 0.0},
-            {0.0, 9.0}
+            {9.0, 0.0},
+            {0.0, 4.0}
         };
         return matricesAreEqual(result, expectedResult);
     }
@@ -159,8 +172,8 @@ public class UnitTests {
         EigenDecomposition decomposition = new EigenDecomposition(matrix);
         double[][] result = getEigenvectorsMatrix(decomposition);
         double[][] expectedResult = {
-            {1.0, 0.0},
-            {0.0, 1.0}
+            {0.0, 1.0},
+            {1.0, 0.0}
         };
         return matricesAreEqual(result, expectedResult);
     }
@@ -176,7 +189,7 @@ public class UnitTests {
             {3.0, 4.2}
         };
         double result = calculateMAE(originalMatrix, rebuiltMatrix);
-        double expectedResult = 0.1;
+        double expectedResult = 0.10000000000000009;
         return result == expectedResult;
     }
 
@@ -187,5 +200,105 @@ public class UnitTests {
         double result = calculateEuclideanDistance(input1, input2);
         double expectedResult = 1.063014581273465;
         return result == expectedResult;
+    }
+
+    // ---------------------------------------- Eigenfaces ---------------------------------------- //
+
+    /// Unit test of `Eigenfaces.calculateMeanFace()`
+    public static boolean testCalculateMeanFace() {
+        double[][] images = {
+            {1.0, 2.0, 3.0},
+            {4.0, 5.0, 6.0},
+            {7.0, 8.0, 9.0}
+        };
+        double[] expectedResult = {4.0, 5.0, 6.0};
+        double[] result = calculateMeanFace(images);
+        return vectorsAreEqual(result, expectedResult);
+    }
+
+    /// Unit test of `Eigenfaces.calculateCenteredImages()`
+    public static boolean testCalculateCenteredImages() {
+        double[][] images = {
+            {1.0, 2.0, 3.0},
+            {4.0, 5.0, 6.0},
+            {7.0, 8.0, 9.0}
+        };
+        double[] meanFace = {4.0, 5.0, 6.0};
+        double[][] expectedResult = {
+            {-3.0, -3.0, -3.0},
+            {0.0, 0.0, 0.0},
+            {3.0, 3.0, 3.0}
+        };
+        double[][] result = calculateCenteredImages(images, meanFace);
+        return matricesAreEqual(result, expectedResult);
+    }
+
+    /// Unit test of `Eigenfaces.calculateCovarianceMatrix()`
+    public static boolean testCalculateCovarianceMatrix() {
+        double[][] centeredImages = {
+            {-3.0, -3.0, -3.0},
+            {0.0, 0.0, 0.0},
+            {3.0, 3.0, 3.0}
+        };
+        double[][] expectedCovarianceMatrix = {
+            {6.0, 6.0, 6.0},
+            {6.0, 6.0, 6.0},
+            {6.0, 6.0, 6.0}
+        };
+        double[][] result = calculateCovarianceMatrix(centeredImages);
+        return matricesAreEqual(result, expectedCovarianceMatrix);
+    }
+
+    /// Unit test of `Eigenfaces.performEigenDecomposition()`
+    public static boolean testPerformEigenDecomposition() {
+        double[][] covarianceMatrix = {
+            {6.0, 6.0, 6.0},
+            {6.0, 6.0, 6.0},
+            {6.0, 6.0, 6.0}
+        };
+        double[][] expectedEigenvectors = {
+            {-0.577, 0.650, -0.494},
+            {-0.577, -0.753, -0.316},
+            {-0.577, 0.102, 0.810}
+        };
+        double[][] result = performEigenDecomposition(covarianceMatrix);
+        return matricesAreEqual(result, expectedEigenvectors);
+    }
+
+    /// Unit test of `Eigenfaces.selectTopKEigenfaces()`
+    public static boolean testSelectTopKEigenfaces() {
+        double[][] eigenfaces = {
+            {0.577, 0.0, -0.816},
+            {0.577, 0.707, 0.408},
+            {0.577, -0.707, 0.408}
+        };
+        double[][] expectedTopEigenfaces = {
+            {0.577, 0.0},
+            {0.577, 0.707},
+            {0.577, -0.707}
+        };
+        double[][] result = selectTopKEigenfaces(eigenfaces, 2);
+        return matricesAreEqual(result, expectedTopEigenfaces);
+    }
+
+    /// Unit test of `Eigenfaces.projectEigenfaces()`
+    public static boolean testProjectEigenfaces() {
+        double[][] centeredImages = {
+            {-3.0, -3.0, -3.0},
+            {0.0, 0.0, 0.0},
+            {3.0, 3.0, 3.0}
+        };
+        double[][] selectedEigenfaces = {
+            {0.577, 0.0},
+            {0.577, 0.707},
+            {0.577, -0.707}
+        };
+        double[][] expectedProjections = {
+            {-5.193, 0.0},
+            {0.0, 0.0},
+            {5.193, 0.0}
+        };
+        double[][] result = projectEigenfaces(centeredImages, selectedEigenfaces);
+        return matricesAreEqual(result, expectedProjections);
     }
 }

@@ -6,9 +6,9 @@ public class Tester {
     public static void main(String[] args) {
         // Example eigenvalues matrix
         double[][] eigenvaluesArray = {
-                {3.0, 0.0, 0.0},
-                {0.0, -7.5, 0.0},
-                {0.0, 0.0, 2.1}
+            {3.0, 0.0, 0.0},
+            {0.0, -7.5, 0.0},
+            {0.0, 0.0, 2.1}
         };
 
         // Call the method to sort indices by absolute eigenvalues
