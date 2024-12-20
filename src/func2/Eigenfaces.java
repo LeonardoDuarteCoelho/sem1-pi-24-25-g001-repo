@@ -40,9 +40,9 @@ public class Eigenfaces {
 
         // Print the projected weights for the image
         System.out.println("Projected Weights: ");
-        for (int i = 1; i < projectedWeights.length+1; i++) {
-            System.out.print("Image "+i+": ");
-            System.out.print(projectedWeights[i-1]); //Prints the result rounded at 0.00
+        for (int i = 0; i < projectedWeights.length; i++) {
+            System.out.printf("Image %2d: ", i+1);
+            System.out.printf("% .2f",(Math.round(projectedWeights[i]*100)/100.0)); //Prints the result rounded at 0.00
             System.out.println();
         }
     }
@@ -63,7 +63,7 @@ public class Eigenfaces {
         return meanFace;
     }
 
-    private static double[][] calculateCenteredImages(double[][] images, double[] meanFace) {
+    public static double[][] calculateCenteredImages(double[][] images, double[] meanFace) {
         int numImages = images[0].length; // Number of images (columns)
         int imageSize = images.length;    // Number of pixels per image (rows)
 
