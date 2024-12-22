@@ -7,8 +7,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Scanner;
 
-import func2.MainFunc2;
-
 public class Main {
     public static void main(String[] args) throws IOException {
         System.out.println("-----------------------------------------------");
@@ -17,11 +15,11 @@ public class Main {
 
         int function = Integer.parseInt(inputGrabber(args, "-f"));
         int numberVectors = Integer.parseInt(inputGrabber(args, "-k"));
-        File filePathCSVImage = new File(inputGrabber(args, "-i"));
-        File directoryPathBankImages = new File(inputGrabber(args, "-d"));
+        String filePathCSVImage = inputGrabber(args, "-i");
+        String directoryPathBankImages = inputGrabber(args, "-d");
 
-        if (invalidInputCatcher(function, numberVectors, filePathCSVImage, directoryPathBankImages))
-            functionCaller(function, numberVectors, filePathCSVImage, directoryPathBankImages);
+        if (invalidInputCatcher(function, numberVectors, new File(filePathCSVImage), new File(directoryPathBankImages)))
+            functionCaller(function, numberVectors, new File(filePathCSVImage), new File(directoryPathBankImages));
     }
 
     //                                       INPUT
@@ -77,10 +75,10 @@ public class Main {
             System.out.println("ERROR: Function can only be 1, 2 or 3!");
             return false;
         }
-        if (!filePathCSVImage.isFile() && function != 2) {
+        if (function != 2 && !filePathCSVImage.isFile()) {
             System.out.println("ERROR: The file path of the .csv Image doesn't exist and it's needed for the function!");
             return false;
-        } else if (!directoryPathBankImages.isDirectory() && function != 1) {
+        } else if (function != 1 && !directoryPathBankImages.isDirectory()) {
             System.out.println("ERROR: The bank of images directory doesn't exist and it's needed for the function!");
             return false;
         }
@@ -92,7 +90,7 @@ public class Main {
     private static void functionCaller(int function, int numberVectors, File filePathCSVImage, File directoryPathBankImages) throws IOException {
         switch (function) {
             case 1 -> function1(numberVectors, filePathCSVImage);
-            case 2 -> func2.MainFunc2.main(new String[]{directoryPathBankImages.getAbsolutePath()});
+            case 2 -> function2(numberVectors,directoryPathBankImages);
             case 3 -> {
                 //Chamar função 3
             }
@@ -192,9 +190,8 @@ public class Main {
     public static int[][] inputMatrix(File filePathCSVImage) throws FileNotFoundException {
         String csvFile = csvFileReader(filePathCSVImage);
         String[] lines = csvFile.split("\n");
-        int[][] mainMatrix = matrixFormater(lines);
 
-        return mainMatrix;
+        return matrixFormater(lines);
     }
 
     private static int[][] matrixFormater(String[] lines) {
@@ -240,6 +237,219 @@ public class Main {
             }
         }
         return true;
+    }
+
+    //                                       FUNCTION 2
+
+    public static void function2(int numberEigenfaces, File bankOfImagesDirectory) throws FileNotFoundException {
+        // Example, replace with a method to bring in the array of already defined images
+        double[][] allImagesMatrix = allMatrixToVector(bankOfImagesDirectory.listFiles()); // Image
+
+        // 1) Calculate mean face
+        double[] meanFace = calculateMeanFace(allImagesMatrix);
+
+        // 2) Center images, subtracting mean face
+        double[][] centeredImages = calculateCenteredImages(allImagesMatrix, meanFace);
+
+        // 3) Calculate the Covariance Matrix (X^T X / N)
+        double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
+
+        // 4) Perform eigen decomposition on the smaller covariance matrix
+        EigenDecomposition eigenDecomposition = performEigenDecomposition(covarianceMatrix);
+
+        // 5) Calculate the eigenfaces from the eigenvectors of the smaller covariance matrix
+        double[][] eigenfaces = calculateEigenfaces(centeredImages, eigenDecomposition);
+
+        // 6) Select the top k eigenfaces
+        double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numberEigenfaces);
+
+        // Example of projecting a single image onto the eigenfaces
+        double[] singleImage = centeredImages[0]; // MUDAR PARA A IMAGEM DADA NO INPUT
+        double[] projectedWeights = projectImage(singleImage, selectedEigenfaces);
+
+        // Print the projected weights for the image
+        System.out.println("Projected Weights: ");
+        for (int i = 0; i < projectedWeights.length; i++) {
+            System.out.printf("Image %2d: ", i+1);
+            System.out.printf("% .2f",(Math.round(projectedWeights[i]*100)/100.0)); //Prints the result rounded at 0.00
+            System.out.println();
+        }
+    }
+
+    public static double[][] allMatrixToVector(File[] bankOfImagesArray) throws FileNotFoundException {
+        File[] filesCSV= CSVFileDetector(bankOfImagesArray);
+        StringBuilder matrixAllMatrixFiles = new StringBuilder();
+        for (File file : filesCSV) {
+            String arrayMatrix = arrayMatrix(file.getAbsolutePath());
+            matrixAllMatrixFiles.append(arrayMatrix).append("\n");
+        }
+        String[] arrayMatrixAll = matrixAllMatrixFiles.toString().split("\n");
+        String[][] matrixAll = new String[arrayMatrixAll.length][];
+        for (int i = 0; i < arrayMatrixAll.length; i++) {
+            matrixAll[i] = arrayMatrixAll[i].split(" ");
+        }
+        String[][] StringMatrixAllVertical = matrixTranspose(matrixAll);
+        return stringDouble(StringMatrixAllVertical);
+    }
+
+    public static String[][] matrixTranspose(String[][] matrix) {
+        String[][] matrixTransposed = new String[matrix[0].length][matrix.length];
+
+        for (int i = 0; i < matrix[0].length; i++) {
+            for (int j = 0; j < matrix.length; j++) {
+                matrixTransposed[i][j] = matrix[j][i];
+            }
+        }
+        return matrixTransposed;
+    }
+
+    private static double[][] stringDouble(String[][] stringMatrixAllVertical) {
+        double[][] matrixFinal = new double[stringMatrixAllVertical.length][stringMatrixAllVertical[0].length];
+        for (int i = 0; i < stringMatrixAllVertical.length; i++) {
+            for (int j = 0; j < stringMatrixAllVertical[0].length; j++) {
+                matrixFinal[i][j] = Double.parseDouble(stringMatrixAllVertical[i][j]);
+            }
+        }
+        return matrixFinal;
+    }
+
+    public static File[] CSVFileDetector(File[] files) {
+        StringBuilder csvFiles = new StringBuilder();
+        for (File file : files) {
+            if (file.toString().endsWith(".csv")) {
+                csvFiles.append(file).append(" ");
+            }
+        }
+        String[] csvFilesArray = csvFiles.toString().split(" ");
+        File[] csvFilesArrayFile = new File[csvFilesArray.length];
+        for (int i = 0; i < csvFilesArray.length; i++) {
+            csvFilesArrayFile[i] = new File(csvFilesArray[i]);
+        }
+        return csvFilesArrayFile;
+    }
+
+    public static String arrayMatrix(String absolutePath) throws FileNotFoundException {
+        String matrixCSV = csvFileReader(new File(absolutePath));
+        String[] matrixCSVArray = matrixCSV.split("\n");
+        StringBuilder arrayMatrix = new StringBuilder();
+        for (String line : matrixCSVArray) {
+            String[] character = line.split(",");
+            for (String c : character) {
+                arrayMatrix.append(c).append(" ");
+            }
+        }
+        return arrayMatrix.toString();
+    }
+
+    public static double[] calculateMeanFace(double[][] matrixAllImages) {
+        int numImages = matrixAllImages[0].length;
+        int imageVetorSize = matrixAllImages.length;
+
+        double[] meanFace = new double[imageVetorSize]; // It becomes a horizontal array of the vertical values
+
+        // Media of the pixel values
+        for (int i = 0; i < imageVetorSize; i++) {
+            for (int j = 0; j < numImages; j++) {
+                meanFace[i]+=matrixAllImages[i][j]/(double) numImages;
+            }
+        }
+
+        return meanFace;
+    }
+
+    public static double[][] calculateCenteredImages(double[][] images, double[] meanFace) {
+        int numImages = images[0].length; // Number of images (columns)
+        int imageSize = images.length;    // Number of pixels per image (rows)
+
+        double[][] centeredImages = new double[imageSize][numImages];
+
+        // Subtract the mean face from each image (column-wise operation)
+        for (int i = 0; i < numImages; i++) {
+            for (int j = 0; j < imageSize; j++) {
+                centeredImages[j][i] = images[j][i] - meanFace[j];
+            }
+        }
+
+        return centeredImages;
+    }
+
+    private static double[][] calculateSmallCovarianceMatrix(double[][] centeredImages) {
+        int numImages = centeredImages[0].length; // Number of images (columns)
+        double[][] smallCovarianceMatrix = new double[numImages][numImages];
+
+        // Calculate C' = X^T X / N
+        for (int i = 0; i < numImages; i++) {
+            for (int j = 0; j < numImages; j++) {
+                double sum = 0.0;
+                for (double[] centeredImage : centeredImages) {
+                    sum += centeredImage[i] * centeredImage[j];
+                }
+                smallCovarianceMatrix[i][j] = sum / numImages;
+            }
+        }
+
+        return smallCovarianceMatrix;
+    }
+
+    private static EigenDecomposition performEigenDecomposition(double[][] covarianceMatrix) {
+        //ERRO PODE ESTAR AQUI
+        RealMatrix realCovarianceMatrix = MatrixUtils.createRealMatrix(covarianceMatrix);
+        return new EigenDecomposition(realCovarianceMatrix); // HÁ VALORES DENTRO DA VARIÁVEL QUE SÃO ZERO (FAZER DEBUG)
+    }
+
+    private static double[][] calculateEigenfaces(double[][] centeredImages, EigenDecomposition eigenDecomposition) {
+        double[] eigenvalues = eigenDecomposition.getRealEigenvalues();
+        RealMatrix eigenvectors = eigenDecomposition.getV();
+
+        int numImages = centeredImages[0].length;
+        int numPixels = centeredImages.length;
+
+        double[][] eigenfaces = new double[numPixels][numImages];
+        //ERRO VAI SE REFLETIR AQUI, VALORES ZERO NO EIGENFACES (QUANDO RETORNADO)
+        for (int i = 0; i < numImages; i++) {
+            double eigenvalue = eigenvalues[i];
+            if (eigenvalue > 0) {
+                double normalizationFactor = Math.sqrt(eigenvalue);
+                for (int j = 0; j < numPixels; j++) {
+                    eigenfaces[j][i] = (centeredImages[j][i] / (float) normalizationFactor);
+                }
+            }
+        }
+
+        return eigenfaces;
+    }
+
+    private static double[][] selectTopKEigenfaces(double[][] eigenfaces, int k) {
+        int numEigenfaces = eigenfaces[0].length;
+
+        // Verifies that k is within the valid range
+        if (k < 0 || k > numEigenfaces) {
+            k = numEigenfaces;
+        }
+
+        // Select the top k eigenfaces (eigenvectors)
+        double[][] selectedEigenfaces = new double[eigenfaces.length][k];
+        for (int i = 0; i < eigenfaces.length; i++) {
+            for (int j = 0; j < k; j++) {
+                selectedEigenfaces[i][j] = eigenfaces[i][j];
+            }
+        }
+
+        return selectedEigenfaces;
+    }
+
+    private static double[] projectImage(double[] centeredImage, double[][] selectedEigenfaces) {
+        int numEigenfaces = selectedEigenfaces[0].length;
+        double[] projections = new double[numEigenfaces];
+
+        // Project the centered image onto the eigenfaces
+        for (int j = 0; j < numEigenfaces; j++) {
+            for (int i = 0; i < centeredImage.length; i++) {
+                projections[j] += centeredImage[i] * selectedEigenfaces[i][j];
+            }
+        }
+
+        return projections;
     }
 
 

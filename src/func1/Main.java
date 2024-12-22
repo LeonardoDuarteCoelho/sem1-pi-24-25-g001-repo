@@ -181,7 +181,7 @@ public class Main {
     }
 
     public static int[][] inputMatrix(File filePathCSVImage) throws FileNotFoundException {
-        String csvFile = csvFileReader(filePathCSVImage);
+        String csvFile = csvFileReader(filePathCSVImage.getAbsoluteFile());
         String[] lines = csvFile.split("\n");
         int[][] mainMatrix = matrixFormater(lines);
         if (mainMatrix == null) {
