@@ -24,7 +24,7 @@ public class SpectralDecomposition {
         // Creates all the matrices necessary for the spectral decomposition
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
-        int[] sortedIndices = getSortedIndicesByAbsoluteEigenvalues(eigenvaluesArray);
+        int[] sortedIndices = getSortedIndicesByBiggerEigenvalues(eigenvaluesArray);
 
         int numberOfValues = getUserInput(mainMatrix[0].length);
         if (numberOfValues <= 0) {
@@ -75,25 +75,20 @@ public class SpectralDecomposition {
         return eigenDecomposition.getV().getData();
     }
 
-    /// Performs the transposition of the matrix P by a method develop on the MathOps class
-    public static double[][] getTransposedEigenvectorsMatrix(EigenDecomposition eigenDecomposition, double[][] eigenvectorsArray) {
-        return transposeMatrix(eigenvectorsArray);
-    }
-
     /// Computes the absolute value of each eigenvalue. Sorts the indices of the eigenvalues
     /// based on their absolute values in descending order.
-    public static int[] getSortedIndicesByAbsoluteEigenvalues(double[][] eigenvaluesArray) {
+    public static int[] getSortedIndicesByBiggerEigenvalues(double[][] eigenvaluesArray) {
         int size = eigenvaluesArray.length;
-        double[] absoluteEigenvalues = new double[size];
+        double[] eigenvalues = new double[size];
         int[] indices = new int[size];
         // Extract eigenvalues and initialize indices
         for (int i = 0; i < size; i++) {
-            absoluteEigenvalues[i] = Math.abs(eigenvaluesArray[i][i]);
+            eigenvalues[i] = eigenvaluesArray[i][i];
             indices[i] = i;
         }
         for (int i = 0; i < size - 1; i++) {
             for (int j = 0; j < size - i - 1; j++) {
-                if (absoluteEigenvalues[indices[j]] < absoluteEigenvalues[indices[j + 1]]) {
+                if (eigenvalues[indices[j]] < eigenvalues[indices[j + 1]]) {
                     int temp = indices[j];
                     indices[j] = indices[j + 1];
                     indices[j + 1] = temp;
@@ -103,9 +98,9 @@ public class SpectralDecomposition {
         return indices;
     }
 
-    /// The selectTopK method extracts the top numberOfValues columns from a 2D array based on the
+    /// The selectEigenvectorsMatrix method extracts the top numberOfValues columns from a 2D array based on the
     /// provided sortedIndices. It creates a new matrix containing these columns while preserving the row structure.
-    private static double[][] selectTopK(double[][] array, int numberOfValues, int[] sortedIndices) {
+    private static double[][] selectEigenvectorsMatrix(double[][] array, int numberOfValues, int[] sortedIndices) {
         int rows = array.length;
         double[][] selectedMatrix = new double[rows][numberOfValues];
         for (int i = 0; i < rows; i++) {
@@ -143,10 +138,10 @@ public class SpectralDecomposition {
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
 
         // Get sorted indices by absolute eigenvalues
-        int[] sortedIndices = getSortedIndicesByAbsoluteEigenvalues(eigenvaluesArray);
+        int[] sortedIndices = getSortedIndicesByBiggerEigenvalues(eigenvaluesArray);
 
         // Select top K eigenvalues and corresponding eigenvectors
-        double[][] reducedEigenvectorsArray = selectTopK(eigenvectorsArray, numberOfValues, sortedIndices);
+        double[][] reducedEigenvectorsArray = selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues, sortedIndices);
         double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues, sortedIndices);
         double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
 
@@ -184,11 +179,11 @@ public class SpectralDecomposition {
 
         System.out.println("\nTop Eigenvalues:");
         for (int i = 0; i < numberOfValues; i++) {
-            System.out.printf("Eigenvalue %d: %.3f%n", i + 1, eigenvaluesArray[i][i]);
+            System.out.printf("Eigenvalue %d: %.3f%n", i + 1, eigenvaluesArray[sortedIndices[i]][sortedIndices[i]]);
         }
 
         System.out.println("\nCorresponding Eigenvectors:");
-        printMatrix(selectTopK(eigenvectorsArray, numberOfValues,sortedIndices));
+        printMatrix(selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues,sortedIndices));
 
         double EAM = calculateMAE(rawMainMatrix, rebuiltMatrix);
         System.out.printf("Mean Absolute Error (MAE): %.3f%n", EAM);

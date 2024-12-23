@@ -115,10 +115,11 @@ public class Main {
         // Creates all the matrices necessary for the spectral decomposition
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
+        int[] sortedIndices = getSortedIndicesByHighestEigenvalues(eigenvaluesArray);
 
         numberVectors= numberVectorsVerifier(numberVectors,rawMainMatrix);
         double[][] rebuiltMatrix = performSpectralDecomposition(rawMainMatrix, numberVectors);
-        outputPrinter(numberVectors, eigenvaluesArray, eigenvectorsArray, rawMainMatrix, rebuiltMatrix);
+        outputPrinter(numberVectors, eigenvaluesArray, eigenvectorsArray, rawMainMatrix, rebuiltMatrix,sortedIndices);
     }
 
     private static int numberVectorsVerifier(int numberVectors, int[][] rawMainMatrix) {
@@ -134,20 +135,19 @@ public class Main {
         EigenDecomposition eigenDecomposition = new EigenDecomposition(realMatrix);
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
+        int[] sortedIndices = getSortedIndicesByHighestEigenvalues(eigenvaluesArray);
 
-        double[][] reducedEigenvectorsArray = selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues);
-        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
+        double[][] reducedEigenvectorsArray = selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues,sortedIndices);
+        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues,sortedIndices);
         double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
 
         return approximationOfMainMatrix(reducedEigenvectorsArray, reducedEigenvaluesArray, transposeReducedMatrix);
     }
 
-    private static double[][] selectEigenvaluesMatrix(double[][] eigenvaluesArray, int numberOfValues) {
+    private static double[][] selectEigenvaluesMatrix(double[][] eigenvaluesArray, int numberOfValues, int[] sortedIndices) {
         double[][] selectedMatrix = new double[numberOfValues][numberOfValues];
         for (int i = 0; i < numberOfValues; i++) {
-            for (int j = 0; j < numberOfValues; j++) {
-                selectedMatrix[i][j] = eigenvaluesArray[i][j];
-            }
+            selectedMatrix[i][i] = eigenvaluesArray[sortedIndices[i]][sortedIndices[i]];
         }
         return selectedMatrix;
     }
@@ -163,6 +163,26 @@ public class Main {
 
     public static double[][] getEigenvectorsMatrix(EigenDecomposition eigenDecomposition) {
         return eigenDecomposition.getV().getData();
+    }
+
+    public static int[] getSortedIndicesByHighestEigenvalues(double[][] eigenvaluesArray) {
+        int size = eigenvaluesArray.length;
+        double[] eigenvalues = new double[size];
+        int[] indices = new int[size];
+        for (int i = 0; i < size; i++) {
+            eigenvalues[i] = eigenvaluesArray[i][i];
+            indices[i] = i;
+        }
+        for (int i = 0; i < size - 1; i++) {
+            for (int j = 0; j < size - i - 1; j++) {
+                if (eigenvalues[indices[j]] <= eigenvalues[indices[j + 1]]) {
+                    int temp = indices[j];
+                    indices[j] = indices[j + 1];
+                    indices[j + 1] = temp;
+                }
+            }
+        }
+        return indices;
     }
 
     private static double[][] convertToDoubleMatrix(int[][] rawMatrix) {
@@ -551,7 +571,8 @@ public class Main {
             double[][] eigenvaluesArray,
             double[][] eigenvectorsArray,
             int[][] rawMainMatrix,
-            double[][] rebuiltMatrix) throws IOException {
+            double[][] rebuiltMatrix,
+            int[] sortedIndices) throws IOException {
 
 
         System.out.println("Spectral Decomposition Results:");
@@ -560,11 +581,11 @@ public class Main {
 
         System.out.println("\nTop Eigenvalues:");
         for (int i = 0; i < numberOfValues; i++) {
-            System.out.printf("Eigenvalue %d: %.2f%n", i + 1, eigenvaluesArray[i][i]);
+            System.out.printf("Eigenvalue %d: %.2f%n", i + 1, eigenvaluesArray[sortedIndices[i]][sortedIndices[i]]);
         }
 
         System.out.println("\nCorresponding Eigenvectors:");
-        printMatrix(selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues));
+        printMatrix(selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues,sortedIndices));
 
         double EAM = calculateMAE(rawMainMatrix, rebuiltMatrix);
         System.out.printf("Mean Absolute Error (MAE): %.2f%n", EAM);
@@ -574,12 +595,12 @@ public class Main {
         saveMatrixToCSV(rebuiltMatrix);
     }
 
-    private static double[][] selectEigenvectorsMatrix(double[][] array, int numberOfValues) {
-        int rows = array.length;
+    private static double[][] selectEigenvectorsMatrix(double[][] matrix, int numberOfValues, int[]sortedIndices) {
+        int rows = matrix.length;
         double[][] selectedMatrix = new double[rows][numberOfValues];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < numberOfValues; j++) {
-                selectedMatrix[i][j] = array[i][j];
+                selectedMatrix[i][j] = matrix[i][sortedIndices[j]];
             }
         }
         return selectedMatrix;
