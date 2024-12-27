@@ -119,7 +119,7 @@ public class Main {
 
         numberVectors= numberVectorsVerifier(numberVectors,rawMainMatrix);
         double[][] rebuiltMatrix = performSpectralDecomposition(rawMainMatrix, numberVectors);
-        outputPrinter(numberVectors, eigenvaluesArray, eigenvectorsArray, rawMainMatrix, rebuiltMatrix,sortedIndices);
+        outputFunction1(numberVectors, eigenvaluesArray, eigenvectorsArray, rawMainMatrix, rebuiltMatrix,sortedIndices);
     }
 
     private static int numberVectorsVerifier(int numberVectors, int[][] rawMainMatrix) {
@@ -287,6 +287,18 @@ public class Main {
         double[] singleImage = centeredImages[0]; // MUDAR PARA A IMAGEM DADA NO INPUT
         double[] projectedWeights = projectImage(singleImage, selectedEigenfaces);
 
+        outputFunction2(meanFace, covarianceMatrix, projectedWeights);
+
+    }
+
+    private static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[] projectedWeights) {
+        System.out.println("µ Vector:");
+//        printMeanface(meanFace);
+//        printCovariance(covarianceMatrix);
+//        //Imprimir o numero de eigenfaces usados está em eigenNumberVerifier();
+//        arrayToJPG(); //Colocar as fotos para transformar
+//        saveMatrixToCSV(,);
+
         // Print the projected weights for the image
         System.out.println("Projected Weights: ");
         for (int i = 0; i < projectedWeights.length; i++) {
@@ -440,12 +452,8 @@ public class Main {
     }
 
     private static double[][] selectTopKEigenfaces(double[][] eigenfaces, int k) {
-        int numEigenfaces = eigenfaces[0].length;
-
         // Verifies that k is within the valid range
-        if (k < 0 || k > numEigenfaces) {
-            k = numEigenfaces;
-        }
+        k= eigenNumberVerifier(eigenfaces,k);
 
         // Select the top k eigenfaces (eigenvectors)
         double[][] selectedEigenfaces = new double[eigenfaces.length][k];
@@ -456,6 +464,15 @@ public class Main {
         }
 
         return selectedEigenfaces;
+    }
+
+    private static int eigenNumberVerifier(double[][] eigenfaces, int numberEigenfaces) {
+        int numTotalEigenfaces = eigenfaces[0].length;
+
+        if (numberEigenfaces < 0 || numberEigenfaces > numTotalEigenfaces) {
+            numberEigenfaces = numTotalEigenfaces;
+        }
+        return numberEigenfaces;
     }
 
     private static double[] projectImage(double[] centeredImage, double[][] selectedEigenfaces) {
@@ -566,7 +583,7 @@ public class Main {
         return errorMetric / (rows * columns);
     }
 
-    private static void outputPrinter(
+    private static void outputFunction1(
             int numberOfValues,
             double[][] eigenvaluesArray,
             double[][] eigenvectorsArray,
@@ -592,7 +609,7 @@ public class Main {
 
         System.out.println("\nReconstructed Matrix:");
         printMatrix(rebuiltMatrix);
-        saveMatrixToCSV(rebuiltMatrix);
+        saveMatrixToCSV(rebuiltMatrix, "src/Output/rebuiltMatrix.csv");
     }
 
     private static double[][] selectEigenvectorsMatrix(double[][] matrix, int numberOfValues, int[]sortedIndices) {
@@ -616,8 +633,8 @@ public class Main {
         System.out.println();
     }
 
-    private static void saveMatrixToCSV(double[][] matrix) throws IOException {
-        FileWriter writer = new FileWriter("src/Output/rebuiltMatrix.csv");
+    private static void saveMatrixToCSV(double[][] matrix, String filePath) throws IOException {
+        FileWriter writer = new FileWriter(filePath);
         for (double[] row : matrix) {
             for (int j = 0; j < row.length; j++) {
                 writer.append(String.valueOf(Math.round(row[j]*100)/100.0));
