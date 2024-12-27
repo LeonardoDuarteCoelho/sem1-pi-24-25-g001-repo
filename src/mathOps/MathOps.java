@@ -1,4 +1,4 @@
-    package mathops;
+    package mathOps;
 
     /// Linear algebra operations that will be used in all steps of the project.
     public class MathOps {
@@ -136,6 +136,13 @@
                 System.out.println();
             }
             System.out.println();
+        }
+
+        /// Print into the console a vector
+        public static void printVector (double[] vector) {
+            for (double i : vector) {
+                System.out.printf("%-8.3f", i);
+            }
         }
 
         /// Perform the norm calculation of a vector

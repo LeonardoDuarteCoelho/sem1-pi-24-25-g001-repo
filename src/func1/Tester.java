@@ -1,6 +1,6 @@
 package func1;
 
-import static mathops.MathOps.printMatrix;
+import static mathOps.MathOps.printMatrix;
 
 public class Tester {
     public static void main(String[] args) {

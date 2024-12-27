@@ -79,7 +79,7 @@ public class Eigenfaces {
         return centeredImages;
     }
 
-    private static double[][] calculateSmallCovarianceMatrix(double[][] centeredImages) {
+    public static double[][] calculateSmallCovarianceMatrix(double[][] centeredImages) {
         int numImages = centeredImages[0].length; // Number of images (columns)
         double[][] smallCovarianceMatrix = new double[numImages][numImages];
 
@@ -97,12 +97,12 @@ public class Eigenfaces {
         return smallCovarianceMatrix;
     }
 
-    private static EigenDecomposition performEigenDecomposition(double[][] covarianceMatrix) {
+    public static EigenDecomposition performEigenDecomposition(double[][] covarianceMatrix) {
         RealMatrix realCovarianceMatrix = MatrixUtils.createRealMatrix(covarianceMatrix);
         return new EigenDecomposition(realCovarianceMatrix);
     }
 
-    private static double[][] calculateEigenfaces(double[][] centeredImages, EigenDecomposition eigenDecomposition) {
+    public static double[][] calculateEigenfaces(double[][] centeredImages, EigenDecomposition eigenDecomposition) {
         double[] eigenvalues = eigenDecomposition.getRealEigenvalues();
         RealMatrix eigenvectors = eigenDecomposition.getV();
 
@@ -116,7 +116,7 @@ public class Eigenfaces {
             if (eigenvalue > 0) {
                 double normalizationFactor = Math.sqrt(eigenvalue);
                 for (int j = 0; j < numPixels; j++) {
-                    eigenfaces[j][i] = (double) (centeredImages[j][i] / normalizationFactor);
+                    eigenfaces[j][i] = (centeredImages[j][i] / normalizationFactor);
                 }
             }
         }
@@ -124,7 +124,7 @@ public class Eigenfaces {
         return eigenfaces;
     }
 
-    private static double[][] selectTopKEigenfaces(double[][] eigenfaces, int k) {
+    public static double[][] selectTopKEigenfaces(double[][] eigenfaces, int k) {
         int numEigenfaces = eigenfaces[0].length;
 
         // Verifies that k is within the valid range

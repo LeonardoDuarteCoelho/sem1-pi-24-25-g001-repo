@@ -7,7 +7,7 @@ import org.apache.commons.math3.linear.RealMatrix;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 
-import static mathops.MathOps.*;
+import static mathOps.MathOps.*;
 
 public class SpectralDecomposition {
     public static void main(String[] args) throws FileNotFoundException {
