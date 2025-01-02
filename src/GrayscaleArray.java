@@ -1,17 +1,8 @@
-package func3;
-
 import java.io.IOException;
 import java.util.Scanner;
 
 public class GrayscaleArray {
-    public static void main(String[] args) {
-        int[][] greyscaleData = {
-                {0, 50, 100, 150, 200, 255},
-                {255, 200, 150, 100, 50, 0},
-                {128, 128, 128, 128, 128, 128},
-                {255, 0, 255, 0, 255, 0},
-                {0, 255, 0, 255, 0, 255}
-        };
+    public static void arrayToJPG(int[][] greyscaleData) {
 
         Scanner scanner = new Scanner(System.in);
 

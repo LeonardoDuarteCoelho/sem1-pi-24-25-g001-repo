@@ -259,6 +259,35 @@ public class Main {
         return true;
     }
 
+    private static void outputFunction1(
+            int numberOfValues,
+            double[][] eigenvaluesArray,
+            double[][] eigenvectorsArray,
+            int[][] rawMainMatrix,
+            double[][] rebuiltMatrix,
+            int[] sortedIndices) throws IOException {
+
+
+        System.out.println("Spectral Decomposition Results:");
+        System.out.println("-----------------------------------------------");
+        System.out.printf("Number of Eigenvalues Used: %d%n", numberOfValues);
+
+        System.out.println("\nTop Eigenvalues:");
+        for (int i = 0; i < numberOfValues; i++) {
+            System.out.printf("Eigenvalue %d: %.2f%n", i + 1, eigenvaluesArray[sortedIndices[i]][sortedIndices[i]]);
+        }
+
+        System.out.println("\nCorresponding Eigenvectors:");
+        printMatrix(selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues,sortedIndices));
+
+        double EAM = calculateMAE(rawMainMatrix, rebuiltMatrix);
+        System.out.printf("Mean Absolute Error (MAE): %.2f%n", EAM);
+
+        System.out.println("\nReconstructed Matrix:");
+        printMatrix(rebuiltMatrix);
+        saveMatrixToCSV(rebuiltMatrix, "src/Output/rebuiltMatrix.csv");
+    }
+
     //                                       FUNCTION 2
 
     public static void function2(int numberEigenfaces, File bankOfImagesDirectory) throws FileNotFoundException {
@@ -281,23 +310,26 @@ public class Main {
         double[][] eigenfaces = calculateEigenfaces(centeredImages, eigenDecomposition);
 
         // 6) Select the top k eigenfaces
+            //Verifies if k is valid:
+        numberEigenfaces= eigenNumberVerifier(eigenfaces,numberEigenfaces);
         double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numberEigenfaces);
 
         // Example of projecting a single image onto the eigenfaces
         double[] singleImage = centeredImages[0]; // MUDAR PARA A IMAGEM DADA NO INPUT
         double[] projectedWeights = projectImage(singleImage, selectedEigenfaces);
 
-        outputFunction2(meanFace, covarianceMatrix, projectedWeights);
+        outputFunction2(meanFace, covarianceMatrix, projectedWeights, numberEigenfaces);
 
     }
 
-    private static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[] projectedWeights) {
+    private static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[] projectedWeights, int numberEigenfaces) {
         System.out.println("µ Vector:");
-//        printMeanface(meanFace);
-//        printCovariance(covarianceMatrix);
-//        //Imprimir o numero de eigenfaces usados está em eigenNumberVerifier();
-//        arrayToJPG(); //Colocar as fotos para transformar
-//        saveMatrixToCSV(,);
+        printArray(meanFace);
+        System.out.println();
+        System.out.println("Covariance Matrix:");
+        printMatrix(covarianceMatrix);
+        System.out.println("Number of eigenfaces used: "+ numberEigenfaces);
+        System.out.println();
 
         // Print the projected weights for the image
         System.out.println("Projected Weights: ");
@@ -306,6 +338,11 @@ public class Main {
             System.out.printf("% .2f",(Math.round(projectedWeights[i]*100)/100.0)); //Prints the result rounded at 0.00
             System.out.println();
         }
+
+        //Criar um for ‘loop’ para iterar pelas fotos transformadas todas:
+//            GrayscaleArray.arrayToJPG(); //Colocar as fotos para transformar
+//            saveMatrixToCSV();
+
     }
 
     public static double[][] allMatrixToVector(File[] bankOfImagesArray) throws FileNotFoundException {
@@ -452,9 +489,6 @@ public class Main {
     }
 
     private static double[][] selectTopKEigenfaces(double[][] eigenfaces, int k) {
-        // Verifies that k is within the valid range
-        k= eigenNumberVerifier(eigenfaces,k);
-
         // Select the top k eigenfaces (eigenvectors)
         double[][] selectedEigenfaces = new double[eigenfaces.length][k];
         for (int i = 0; i < eigenfaces.length; i++) {
@@ -504,13 +538,6 @@ public class Main {
         return transposedMatrix;
     }
 
-    public static double[][] transposeVector(double[] vector) {
-        double[][] transposedVector = new double[vector.length][1];
-        for (int i = 0; i < vector.length; i++) {
-            transposedVector[i][0] = vector[i];
-        }
-        return transposedVector;
-    }
 
     public static double[][] multiplyMatrices(double[][] matrix1, double[][] matrix2) {
         if (checkMatricesDimensionsForMultiplication(matrix1, matrix2))
@@ -531,23 +558,12 @@ public class Main {
     public static double[][] subtractMatrices(double[][] matrix1, double[][] matrix2) {
         if (checkMatricesDimensions(matrix1, matrix2))
             return null;
-        for (int i = 0; i < matrix2.length; i++) {
-            for (int j = 0; j < matrix2[0].length; j++) {
-                matrix2[i][j] *=-1;
-            }
-        }
-        return addMatrices(matrix1,matrix2);
-    }
-
-    public static double[][] addMatrices(double[][] matrix1, double[][] matrix2) {
-        if (checkMatricesDimensions(matrix1, matrix2))
-            return null;
         int rows = matrix1.length;
         int cols = matrix1[0].length;
         double[][] sum = new double[rows][cols];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
-                sum[i][j] = matrix1[i][j] + matrix2[i][j];
+                sum[i][j] = matrix1[i][j] - matrix2[i][j];
             }
         }
         return sum;
@@ -583,34 +599,6 @@ public class Main {
         return errorMetric / (rows * columns);
     }
 
-    private static void outputFunction1(
-            int numberOfValues,
-            double[][] eigenvaluesArray,
-            double[][] eigenvectorsArray,
-            int[][] rawMainMatrix,
-            double[][] rebuiltMatrix,
-            int[] sortedIndices) throws IOException {
-
-
-        System.out.println("Spectral Decomposition Results:");
-        System.out.println("-----------------------------------------------");
-        System.out.printf("Number of Eigenvalues Used: %d%n", numberOfValues);
-
-        System.out.println("\nTop Eigenvalues:");
-        for (int i = 0; i < numberOfValues; i++) {
-            System.out.printf("Eigenvalue %d: %.2f%n", i + 1, eigenvaluesArray[sortedIndices[i]][sortedIndices[i]]);
-        }
-
-        System.out.println("\nCorresponding Eigenvectors:");
-        printMatrix(selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues,sortedIndices));
-
-        double EAM = calculateMAE(rawMainMatrix, rebuiltMatrix);
-        System.out.printf("Mean Absolute Error (MAE): %.2f%n", EAM);
-
-        System.out.println("\nReconstructed Matrix:");
-        printMatrix(rebuiltMatrix);
-        saveMatrixToCSV(rebuiltMatrix, "src/Output/rebuiltMatrix.csv");
-    }
 
     private static double[][] selectEigenvectorsMatrix(double[][] matrix, int numberOfValues, int[]sortedIndices) {
         int rows = matrix.length;
@@ -629,6 +617,14 @@ public class Main {
                 System.out.printf("%8.2f", value);
             }
             System.out.println();
+        }
+        System.out.println();
+    }
+
+
+    private static void printArray(double[] array) {
+        for (double value : array){
+            System.out.printf("%8.2f", value);
         }
         System.out.println();
     }
