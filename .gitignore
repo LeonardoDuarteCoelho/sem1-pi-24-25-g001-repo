@@ -30,3 +30,4 @@ bin/
 .DS_Store
 src/Output/rebuiltMatrix.csv
 src/tester/Testing.java
+/examples/Eigenfaces
