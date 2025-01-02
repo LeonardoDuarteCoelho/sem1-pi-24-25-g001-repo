@@ -523,6 +523,9 @@ public class Main {
         return projections;
     }
 
+    //                                       FUNCTION 3
+
+
 
     //                                       ALGEBRAIC FUNCTIONS && PRINTER
 
