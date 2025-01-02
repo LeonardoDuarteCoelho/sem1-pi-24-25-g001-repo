@@ -6,6 +6,7 @@ import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
 
 import static func3.EuclideanDistance.calculateEuclideanDistance;
+import static func3.MainFunc3.*;
 import static mathOps.MathOps.*;
 import static func1.SpectralDecomposition.*;
 import static func2.Eigenfaces.*;
@@ -42,6 +43,8 @@ public class UnitTests {
         System.out.println("\"testPerformEigenDecomposition\" result: " + testPerformEigenDecomposition());
         // Select Top "K" Eigenfaces Test
         System.out.println("\"testSelectTopKEigenfaces\" result: " + testSelectTopKEigenfaces());
+        // Find Closest Image Test
+        System.out.println("\"testFindClosestImage\" result: " + testFindClosestImage());
     }
 
     // ---------------------------------------- MathOps ---------------------------------------- //
@@ -281,5 +284,21 @@ public class UnitTests {
         };
         double[][] result = selectTopKEigenfaces(eigenfaces, 2);
         return matricesAreEqual(result, expectedTopEigenfaces);
+    }
+
+    // ---------------------------------------- MainFunc3 ---------------------------------------- //
+
+    // TODO: There has been many alterations in MainFunc3! Check the unit tests for its methods
+    /// Unit test of `MainFunc3.findClosestImage()`
+    public static boolean testFindClosestImage() {
+        double[] targetWeights = {1.0, 2.0, 3.0};
+        double[][] baseWeights = {
+                {1.0, 2.0, 3.0},
+                {4.0, 5.0, 6.0},
+                {7.0, 8.0, 9.0}
+        };
+        int expectedIndex = 0; // Closest image is the first one
+        int result = findClosestImage(targetWeights, baseWeights);
+        return result == expectedIndex;
     }
 }

@@ -143,7 +143,7 @@ public class Eigenfaces {
         return selectedEigenfaces;
     }
 
-    private static double[] projectImage(double[] centeredImage, double[][] selectedEigenfaces) {
+    public static double[] projectImage(double[] centeredImage, double[][] selectedEigenfaces) {
         int numEigenfaces = selectedEigenfaces[0].length;
         double[] projections = new double[numEigenfaces];
 

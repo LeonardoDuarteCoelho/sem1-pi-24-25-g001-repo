@@ -140,8 +140,8 @@
 
         /// Print into the console a vector
         public static void printVector (double[] vector) {
-            for (double i : vector) {
-                System.out.printf("%-8.3f", i);
+            for (double value : vector) {
+                System.out.printf("%8.3f ", value);
             }
         }
 
@@ -154,7 +154,7 @@
             return Math.sqrt(sum);
         }
 
-        /// Convert `String[][]` to `float[][]`
+        /// Convert `String[][]` to `double[][]`
         public static double[][] stringToDouble(String[][] stringArr) {
             int rows = stringArr.length;
             int cols = stringArr[0].length;
@@ -167,14 +167,14 @@
             return matrixFinal;
         }
 
-        /// Convert `float[][]` to `String[][]`
-        public static String[][] doubleToString(float[][] floatArr) {
-            int rows = floatArr.length;
-            int cols = floatArr[0].length;
+        /// Convert `double[][]` to `String[][]`
+        public static String[][] doubleToString(double[][] doubleArr) {
+            int rows = doubleArr.length;
+            int cols = doubleArr[0].length;
             String[][] stringArray = new String[rows][cols];
             for (int i = 0; i < rows; i++) {
                 for (int j = 0; j < cols; j++) {
-                    stringArray[i][j] = String.valueOf(floatArr[i][j]);
+                    stringArray[i][j] = String.valueOf(doubleArr[i][j]);
                 }
             }
             return stringArray;

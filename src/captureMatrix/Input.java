@@ -3,9 +3,6 @@ package captureMatrix;
 import java.io.File;
 import java.util.Scanner;
 
-// IMPORTANT!
-// TODO: Now we need to execute the 1st functionality! It's being executed in `func1.Main.java`
-
 public class Input {
     public static void main(String[] args) {
         // ------------ The below variables are for the non-interactive mode! ------------ //
