@@ -1,11 +1,17 @@
 import org.apache.commons.math3.linear.EigenDecomposition;
 import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Scanner;
+
+import static mathOps.MathOps.printVector;
+import static mathOps.MathOps.transposeMatrix;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -91,9 +97,7 @@ public class Main {
         switch (function) {
             case 1 -> function1(numberVectors, filePathCSVImage);
             case 2 -> function2(numberVectors,directoryPathBankImages);
-            case 3 -> {
-                //Chamar função 3
-            }
+            case 3 -> function3(numberVectors,filePathCSVImage,directoryPathBankImages);
         }
     }
 
@@ -334,8 +338,8 @@ public class Main {
         // Print the projected weights for the image
         System.out.println("Projected Weights: ");
         for (int i = 0; i < projectedWeights.length; i++) {
-            System.out.printf("Image %2d: ", i+1);
-            System.out.printf("% .2f",(Math.round(projectedWeights[i]*100)/100.0)); //Prints the result rounded at 0.00
+            System.out.printf("  Image %d: ", i+1);
+            System.out.printf("%7.2f",(Math.round(projectedWeights[i]*100)/100.0)); //Prints the result rounded at 0.00
             System.out.println();
         }
 
@@ -525,7 +529,152 @@ public class Main {
 
     //                                       FUNCTION 3
 
+    public static void function3(int numEigenfaces, File targetImagePath, File databaseDirPath) {
 
+        // Step 2: Load images from the database
+        File[] imageFiles = getImageFiles(String.valueOf(databaseDirPath));
+        if (imageFiles == null || imageFiles.length == 0) {
+            System.err.println("No images found in the database directory.");
+            return;
+        }
+        double[][] databaseImages = loadImagesFromFiles(imageFiles);
+
+        // Step 3: Compute mean face and eigenfaces
+        double[][] transposedDatabaseImages = transposeMatrix(databaseImages);
+        double[] meanFace = calculateMeanFace(transposedDatabaseImages);
+        double[][] centeredImages = calculateCenteredImages(transposedDatabaseImages, meanFace);
+        double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
+        double[][] eigenfaces = calculateEigenfaces(centeredImages, performEigenDecomposition(covarianceMatrix));
+        double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numEigenfaces);
+
+        // Step 4: Process target image
+        double[] targetImage = loadPngAsGrayscale(String.valueOf(targetImagePath));
+        if (targetImage == null) {
+            System.out.println("Failed to load the target image. Exiting.");
+            return;
+        }
+        if (targetImage.length != meanFace.length) {
+            System.out.println("Error: Target image resolution does not match the database images.");
+            return;
+        }
+        double[] targetCentered = centerImage(targetImage, meanFace);
+        double[] targetWeights = projectImage(targetCentered, selectedEigenfaces);
+
+        // Step 5: Compute weights for database images
+        double[][] databaseWeights = computeWeightsForDatabase(centeredImages, selectedEigenfaces);
+
+
+        // Step 6: Find the closest image
+        int closestIndex = findClosestImage(targetWeights, databaseWeights);
+
+        // Step 7: Output results
+        System.out.println("\nNumber of eigenfaces used: " + numEigenfaces);
+        System.out.print("Weights of the target image (Ωnova): ");
+        printVector(targetWeights);
+        System.out.println();
+        System.out.println("\nDistances to database images:");
+        for (int i = 0; i < databaseWeights.length; i++) {
+            double distance = calculateEuclideanDistance(targetWeights, databaseWeights[i]);
+            System.out.printf("Image %d: Distance = %.2f\n", i + 1, distance);
+        }
+        System.out.printf("\nClosest image index: Image %d\n", (closestIndex + 1));
+    }
+
+    /// Helper to get image files from a directory
+    private static File[] getImageFiles(String dirPath) {
+        File dir = new File(dirPath);
+        if (!dir.exists() || !dir.isDirectory()) {
+            return null;
+        }
+        return dir.listFiles((file, name) -> name.toLowerCase().endsWith(".png"));
+    }
+
+    /// Helper to load images as vectors from PNG files
+    private static double[][] loadImagesFromFiles(File[] imageFiles) {
+        double[][] images = new double[imageFiles.length][];
+        for (int i = 0; i < imageFiles.length; i++) {
+            images[i] = loadPngAsGrayscale(imageFiles[i].getAbsolutePath());
+        }
+        return images;
+    }
+
+    /// Helper to load a grayscale image from a PNG file
+    private static double[] loadPngAsGrayscale(String imagePath) {
+        try {
+            BufferedImage img = ImageIO.read(new File(imagePath));
+            if (img == null) {
+                throw new IOException("The provided file is not a valid PNG image.");
+            }
+
+            int width = img.getWidth();
+            int height = img.getHeight();
+            double[] vectorizedImage = new double[width * height];
+
+            // Convert each pixel to grayscale intensity
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    int rgb = img.getRGB(x, y);
+                    int red = (rgb >> 16) & 0xFF;
+                    int green = (rgb >> 8) & 0xFF;
+                    int blue = rgb & 0xFF;
+
+                    // Average RGB values to compute grayscale intensity
+                    vectorizedImage[y * width + x] = (red + green + blue) / 3.0;
+                }
+            }
+            return vectorizedImage;
+        } catch (IOException e) {
+            System.out.println("Error loading PNG image: " + imagePath + ". " + e.getMessage());
+            return null;
+        }
+    }
+
+    /// Helper to center a single image
+    private static double[] centerImage(double[] image, double[] meanFace) {
+        double[] centered = new double[image.length];
+        for (int i = 0; i < image.length; i++) {
+            centered[i] = image[i] - meanFace[i];
+        }
+        return centered;
+    }
+
+    /// Helper to compute weights for all database images
+    private static double[][] computeWeightsForDatabase(double[][] centeredImages, double[][] selectedEigenfaces) {
+        int numImages = centeredImages[0].length; // Number of images
+        int numEigenfaces = selectedEigenfaces.length; // Number of eigenfaces
+
+        double[][] weights = new double[numImages][numEigenfaces];
+        for (int i = 0; i < numImages; i++) {
+            double[] centeredImage = new double[centeredImages.length];
+            for (int j = 0; j < centeredImages.length; j++) {
+                centeredImage[j] = centeredImages[j][i];
+            }
+            weights[i] = projectImage(centeredImage, selectedEigenfaces);
+        }
+        return weights;
+    }
+
+    public static int findClosestImage(double[] targetWeights, double[][] baseWeights) {
+        int closestIndex = 0;
+        double minDistance = calculateEuclideanDistance(targetWeights, baseWeights[0]);
+
+        for (int i = 1; i < baseWeights.length; i++) {
+            double distance = calculateEuclideanDistance(targetWeights, baseWeights[i]);
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestIndex = i;
+            }
+        }
+        return closestIndex;
+    }
+
+    public static double calculateEuclideanDistance(double[] vector1, double[] vector2) {
+        double sum = 0.0;
+        for (int i = 0; i < vector1.length; i++) {
+            sum += Math.pow(vector1[i] - vector2[i], 2);
+        }
+        return Math.sqrt(sum);
+    }
 
     //                                       ALGEBRAIC FUNCTIONS && PRINTER
 
@@ -617,7 +766,7 @@ public class Main {
     public static void printMatrix(double[][] matrix) {
         for (double[] row : matrix) {
             for (double value : row) {
-                System.out.printf("%8.2f", value);
+                System.out.printf("%10.2f ", value);
             }
             System.out.println();
         }
