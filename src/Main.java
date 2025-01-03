@@ -10,9 +10,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Scanner;
 
-import static mathOps.MathOps.printVector;
-import static mathOps.MathOps.transposeMatrix;
-
 public class Main {
     public static void main(String[] args) throws IOException {
         System.out.println("-----------------------------------------------");
@@ -581,12 +578,12 @@ public class Main {
     }
 
     /// Helper to get image files from a directory
-    private static File[] getImageFiles(String dirPath) {
-        File dir = new File(dirPath);
-        if (!dir.exists() || !dir.isDirectory()) {
+    private static File[] getImageFiles(String directoryPath) {
+        File directory = new File(directoryPath);
+        if (!directory.exists() || !directory.isDirectory()) {
             return null;
         }
-        return dir.listFiles((file, name) -> name.toLowerCase().endsWith(".png"));
+        return directory.listFiles((file, name) -> name.toLowerCase().endsWith(".png"));
     }
 
     /// Helper to load images as vectors from PNG files
@@ -792,4 +789,11 @@ public class Main {
         }
         writer.close();
     }
+
+    public static void printVector (double[] vector) {
+        for (double value : vector) {
+            System.out.printf("%8.3f ", value);
+        }
+    }
+
 }
