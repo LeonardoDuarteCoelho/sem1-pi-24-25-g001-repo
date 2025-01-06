@@ -315,8 +315,7 @@ public class Main {
         numberEigenfaces= eigenNumberVerifier(eigenfaces,numberEigenfaces);
         double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numberEigenfaces);
 
-        double[] projectedWeights = projectImage(centeredImages, selectedEigenfaces);
-
+        double[] projectedWeights = computeWeightsForDatabase(centeredImages,selectedEigenfaces);;
         outputFunction2(meanFace, covarianceMatrix, projectedWeights, numberEigenfaces,centeredImages,eigenfaces);
 
     }
@@ -512,16 +511,37 @@ public class Main {
     }
 
     private static double[][] selectTopKEigenfaces(double[][] eigenfaces, int k) {
-        // Select the top k eigenfaces (eigenvectors)
+        // Storing the selected eigenfaces
         double[][] selectedEigenfaces = new double[eigenfaces.length][k];
+
+        // copies the first k eigenfaces
         for (int i = 0; i < eigenfaces.length; i++) {
             for (int j = 0; j < k; j++) {
                 selectedEigenfaces[i][j] = eigenfaces[i][j];
             }
         }
 
+        // normalize every eigenface (columns)
+        for (int i = 0; i < selectedEigenfaces[0].length; i++) { // goes through every eigenface
+            double norm = 0.0;
+
+            // calculates the normalization of the vector
+            for (int j = 0; j < selectedEigenfaces.length; j++) {
+                norm += selectedEigenfaces[j][i] * selectedEigenfaces[j][i];
+            }
+            norm = Math.sqrt(norm);
+
+            // divides every element for the norm, if it isn't 0
+            if (norm != 0) {
+                for (int j = 0; j < selectedEigenfaces.length; j++) {
+                    selectedEigenfaces[j][i] /= norm;
+                }
+            }
+        }
+
         return selectedEigenfaces;
     }
+
 
     private static int eigenNumberVerifier(double[][] eigenfaces, int numberEigenfaces) {
         int numTotalEigenfaces = eigenfaces[0].length;
@@ -538,6 +558,7 @@ public class Main {
 
         // Project the centered image onto the eigenfaces
         for (int j = 0; j < numEigenfaces; j++) {
+            projections[j] = 0.0; // Initialization before adding
             for (int i = 0; i < centeredImage.length; i++) {
                 projections[j] += centeredImage[i] * selectedEigenfaces[i][j];
             }
@@ -662,7 +683,6 @@ public class Main {
     private static double[][] computeWeightsForDatabase(double[][] centeredImages, double[][] selectedEigenfaces) {
         int numImages = centeredImages[0].length; // Number of images
         int numEigenfaces = selectedEigenfaces.length; // Number of eigenfaces
-
         double[][] weights = new double[numImages][numEigenfaces];
         for (int i = 0; i < numImages; i++) {
             double[] centeredImage = new double[centeredImages.length];
