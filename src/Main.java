@@ -52,7 +52,7 @@ public class Main {
                 return String.valueOf(read.nextInt());
             }
             case "-k" -> {
-                System.out.print("The number of self vectors/eigenfaces to use: ");
+                System.out.print("The number of eigenvectors/eigenfaces to use: ");
                 return String.valueOf(read.nextInt());
             }
             case "-i" -> {
@@ -315,21 +315,19 @@ public class Main {
         numberEigenfaces= eigenNumberVerifier(eigenfaces,numberEigenfaces);
         double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numberEigenfaces);
 
-        // Example of projecting a single image onto the eigenfaces
-        double[] singleImage = centeredImages[0]; // MUDAR PARA A IMAGEM DADA NO INPUT
-        double[] projectedWeights = projectImage(singleImage, selectedEigenfaces);
+        double[] projectedWeights = projectImage(centeredImages, selectedEigenfaces);
 
-        outputFunction2(meanFace, covarianceMatrix, projectedWeights, numberEigenfaces);
+        outputFunction2(meanFace, covarianceMatrix, projectedWeights, numberEigenfaces,centeredImages,eigenfaces);
 
     }
 
-    private static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[] projectedWeights, int numberEigenfaces) {
+    private static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[] projectedWeights, int numberEigenfaces, double[][]centeredImages, double[][]eigenfaces) {
         System.out.println("µ Vector:");
         printArray(meanFace);
         System.out.println();
         System.out.println("Covariance Matrix:");
         printMatrix(covarianceMatrix);
-        System.out.println("Number of eigenfaces used: "+ numberEigenfaces);
+        System.out.println("Number of eigenfaces used: " + numberEigenfaces);
         System.out.println();
 
         // Print the projected weights for the image
@@ -343,8 +341,32 @@ public class Main {
         //Criar um for ‘loop’ para iterar pelas fotos transformadas todas:
 //            GrayscaleArray.arrayToJPG(); //Colocar as fotos para transformar
 //            saveMatrixToCSV();
+        double[][] reconstructedMatrixes = reconstructMatrixes(centeredImages, eigenfaces, meanFace);
 
+        System.out.println("Reconstructed Matrixes:");
+        printMatrix(reconstructedMatrixes);
     }
+
+        private static double[][] reconstructMatrixes(double[][] centeredImages, double[][] eigenfaces, double[] meanFace) {
+            int numImages = centeredImages[0].length; // Number of images (columns)
+            int numPixels = centeredImages.length;   // Number of pixels per image (rows)
+
+            double[][] reconstructedMatrixes = new double[numPixels][numImages];
+
+            for (int i = 0; i < numImages; i++) { // Loop over images
+                for (int j = 0; j < numPixels; j++) { // Loop over pixels
+                    // Start with the mean face for each pixel
+                    reconstructedMatrixes[j][i] = meanFace[j];
+                    // Add the contributions from the eigenfaces
+                    for (int k = 0; k < eigenfaces[0].length; k++) {
+                        reconstructedMatrixes[j][i] += eigenfaces[j][k] * centeredImages[k][i];
+                    }
+                }
+            }
+
+            return reconstructedMatrixes;
+        }
+
 
     public static double[][] allMatrixToVector(File[] bankOfImagesArray) throws FileNotFoundException {
         File[] filesCSV= CSVFileDetector(bankOfImagesArray);
@@ -504,7 +526,7 @@ public class Main {
     private static int eigenNumberVerifier(double[][] eigenfaces, int numberEigenfaces) {
         int numTotalEigenfaces = eigenfaces[0].length;
 
-        if (numberEigenfaces < 0 || numberEigenfaces > numTotalEigenfaces) {
+        if (numberEigenfaces == -1 || numberEigenfaces > numTotalEigenfaces) {
             numberEigenfaces = numTotalEigenfaces;
         }
         return numberEigenfaces;
@@ -542,6 +564,7 @@ public class Main {
         double[][] centeredImages = calculateCenteredImages(transposedDatabaseImages, meanFace);
         double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
         double[][] eigenfaces = calculateEigenfaces(centeredImages, performEigenDecomposition(covarianceMatrix));
+        numEigenfaces=eigenNumberVerifier(eigenfaces,numEigenfaces);
         double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numEigenfaces);
 
         // Step 4: Process target image
