@@ -336,12 +336,12 @@ public class Main {
             printMatrix(projectedWeights);
         }
 
-        double[][] reconstructedMatrixes = reconstructMatrixes(centeredImages, eigenfaces, meanFace);
+        double[][] reconstructedMatrices = reconstructMatrices(centeredImages, eigenfaces, meanFace);
 
-        for (int i=0;i<reconstructedMatrixes[0].length;i++) {
-            double[][] tempReconstructedImage=arrayToMatrix(reconstructedMatrixes, i);
-            saveMatrixToCSV(tempReconstructedImage, "ImagensReconstruidas/image" + i + ".csv");
-            GrayscaleArray.arrayToJPG(doubleToInt(tempReconstructedImage),"ImagensReconstruidas","image" + i);
+        for (int i=0;i<reconstructedMatrices[0].length;i++) {
+            double[][] tempReconstructedImage=arrayToMatrix(reconstructedMatrices, i);
+            saveMatrixToCSV(tempReconstructedImage, "EigenFaces/image" + i + ".csv");
+            GrayscaleArray.arrayToJPG(doubleToInt(tempReconstructedImage),"ImagensReconstruídas","image" + i+".png");
         }
     }
 
@@ -358,24 +358,24 @@ public class Main {
         return arrayReconstructed;
     }
 
-    private static double[][] reconstructMatrixes(double[][] centeredImages, double[][] eigenfaces, double[] meanFace) {
+    private static double[][] reconstructMatrices(double[][] centeredImages, double[][] eigenfaces, double[] meanFace) {
             int numImages = centeredImages[0].length; // Number of images (columns)
             int numPixels = centeredImages.length;   // Number of pixels per image (rows)
 
-            double[][] reconstructedMatrixes = new double[numPixels][numImages];
+            double[][] reconstructedMatrices = new double[numPixels][numImages];
 
             for (int i = 0; i < numImages; i++) { // Loop over images
                 for (int j = 0; j < numPixels; j++) { // Loop over pixels
                     // Start with the mean face for each pixel
-                    reconstructedMatrixes[j][i] = meanFace[j];
+                    reconstructedMatrices[j][i] = meanFace[j];
                     // Add the contributions from the eigenfaces
                     for (int k = 0; k < eigenfaces[0].length; k++) {
-                        reconstructedMatrixes[j][i] += eigenfaces[j][k] * centeredImages[k][i];
+                        reconstructedMatrices[j][i] += eigenfaces[j][k] * centeredImages[k][i];
                     }
                 }
             }
 
-            return reconstructedMatrixes;
+            return reconstructedMatrices;
         }
 
 
