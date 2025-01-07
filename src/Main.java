@@ -341,7 +341,7 @@ public class Main {
         for (int i=0;i<reconstructedMatrixes[0].length;i++) {
             double[][] tempReconstructedImage=arrayToMatrix(reconstructedMatrixes, i);
             saveMatrixToCSV(tempReconstructedImage, "EigenFaces/image" + i + ".csv");
-            GrayscaleArray.arrayToJPG(doubleToInt(tempReconstructedImage),"ImagensReconstruidas","image" + i+".png");
+            GrayscaleArray.arrayToJPG(doubleToInt(tempReconstructedImage),"ImagensReconstruídas","image" + i+".png");
         }
     }
 
