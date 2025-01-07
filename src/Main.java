@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Scanner;
 
 public class Main {
@@ -336,21 +337,21 @@ public class Main {
             printMatrix(projectedWeights);
         }
 
-        double[][] reconstructedMatrices = reconstructMatrices(centeredImages, eigenfaces, meanFace);
+        int[][] reconstructedMatrices = reconstructMatrices(centeredImages, eigenfaces, meanFace);
 
         for (int i=0;i<reconstructedMatrices[0].length;i++) {
-            double[][] tempReconstructedImage=arrayToMatrix(reconstructedMatrices, i);
-            saveMatrixToCSV(tempReconstructedImage, "EigenFaces/image" + i + ".csv");
-            GrayscaleArray.arrayToJPG(doubleToInt(tempReconstructedImage),"ImagensReconstruídas","image" + i+".png");
+            int[][] tempReconstructedImage=arrayToMatrix(reconstructedMatrices, i);
+            saveMatrixToCSV(convertToDoubleMatrix(reconstructedMatrices), "EigenFaces/image" + i + ".csv");
+            GrayscaleArray.arrayToJPG(tempReconstructedImage,"ImagensReconstruídas","image" + i+".png");
         }
     }
 
-    private static double[][] arrayToMatrix(double[][] reconstructedMatrices, int i) {
+    private static int[][] arrayToMatrix(int[][] reconstructedMatrices, int i) {
         // Transforms a column of the reconstructed matrices into a simple matrix that contains the reconstructed image
         int elementsCounter=reconstructedMatrices.length;
-        double[][] arrayReconstructed= new double[(int) Math.sqrt(elementsCounter)][(int) Math.sqrt(elementsCounter)];
+        int[][] arrayReconstructed= new int[(int) Math.sqrt(elementsCounter)][(int) Math.sqrt(elementsCounter)];
         int counterPrimary = 0;
-        for (double[] row :arrayReconstructed) {
+        for (int[] row :arrayReconstructed) {
             for (int j = 0; j < arrayReconstructed[0].length; j++) {
                 row[j]=reconstructedMatrices[counterPrimary][i];
             }
@@ -358,19 +359,19 @@ public class Main {
         return arrayReconstructed;
     }
 
-    private static double[][] reconstructMatrices(double[][] centeredImages, double[][] eigenfaces, double[] meanFace) {
+    private static int[][] reconstructMatrices(double[][] centeredImages, double[][] eigenfaces, double[] meanFace) {
             int numImages = centeredImages[0].length; // Number of images (columns)
             int numPixels = centeredImages.length;   // Number of pixels per image (rows)
 
-            double[][] reconstructedMatrices = new double[numPixels][numImages];
+            int[][] reconstructedMatrices = new int[numPixels][numImages];
 
             for (int i = 0; i < numImages; i++) { // Loop over images
                 for (int j = 0; j < numPixels; j++) { // Loop over pixels
                     // Start with the mean face for each pixel
-                    reconstructedMatrices[j][i] = meanFace[j];
+                    reconstructedMatrices[j][i] = (int) meanFace[j];
                     // Add the contributions from the eigenfaces
                     for (int k = 0; k < eigenfaces[0].length; k++) {
-                        reconstructedMatrices[j][i] += eigenfaces[j][k] * centeredImages[k][i];
+                        reconstructedMatrices[j][i] += (int) (eigenfaces[j][k] * centeredImages[k][i]);
                     }
                 }
             }
@@ -380,7 +381,7 @@ public class Main {
 
 
     public static double[][] allMatrixToVector(File[] bankOfImagesArray) throws FileNotFoundException {
-        File[] filesCSV= CSVFileDetector(bankOfImagesArray);
+        File[] filesCSV= fileTypeDetector(bankOfImagesArray,".csv");
         StringBuilder matrixAllMatrixFiles = new StringBuilder();
         for (File file : filesCSV) {
             String arrayMatrix = arrayMatrix(file.getAbsolutePath());
@@ -416,10 +417,10 @@ public class Main {
         return matrixFinal;
     }
 
-    public static File[] CSVFileDetector(File[] files) {
+    public static File[] fileTypeDetector(File[] files,String type) {
         StringBuilder csvFiles = new StringBuilder();
         for (File file : files) {
-            if (file.toString().endsWith(".csv")) {
+            if (file.toString().endsWith(type)) {
                 csvFiles.append(file).append(" ");
             }
         }
@@ -581,11 +582,11 @@ public class Main {
 
     //                                       FUNCTION 3
 
-    public static void function3(int numEigenfaces, File targetImagePath, File databaseDirPath) {
+    public static void function3(int numEigenfaces, File targetImagePath, File databaseDirPath) throws IOException {
         // 1) Load images from the database:
         File[] imageFiles = getImageFiles(String.valueOf(databaseDirPath));
         if (imageFiles == null || imageFiles.length == 0) {
-            System.err.println("No images found in the database directory.");
+            System.out.println("No images found in the database directory.");
             return;
         }
         double[][] databaseImages = loadImagesFromFiles(imageFiles);
@@ -632,17 +633,17 @@ public class Main {
 
         // 7) Save the closest image as a JPG in the "Identificacao" directory:
         File closestImageFile = imageFiles[closestIndex];
-        double[] closestImageGrayscale = loadPngAsGrayscale(closestImageFile.getAbsolutePath());
+        File outputClosestImageFile = new File("Identificacao/closest_Image.jpg");
+        Files.copy(closestImageFile.toPath(),outputClosestImageFile.toPath());
     }
 
     /// Helper to save the closest image as JPG
     private static void saveClosestImageAsJPG(File closestImageFile) throws IOException {
-        int[][] grayscaleData; // TODO!
+        int[][] grayscaleData=inputMatrix(closestImageFile); // TODO!
         String outputDir = "src/Identificacao";
         String outputFileName = "closest_image.jpg";
         ImageWriter imageWriter = new ImageWriter();
-        // imageWriter.writeArrayAsImage(grayscaleData, outputDir, outputFileName);
-        System.out.println("Closest image successfully saved to: " + outputDir + "/" + outputFileName);
+        imageWriter.writeArrayAsImage(grayscaleData, outputDir, outputFileName);
     }
 
     /// Helper to get image files from a directory
@@ -689,7 +690,7 @@ public class Main {
             }
             return vectorizedImage;
         } catch (IOException e) {
-            System.out.println("Error loading PNG image: " + imagePath + ". " + e.getMessage());
+            System.err.println("Error loading PNG image: " + imagePath + ". " + e.getMessage());
             return null;
         }
     }
@@ -832,16 +833,6 @@ public class Main {
             writer.append("\n");
         }
         writer.close();
-    }
-
-    private static int[][] doubleToInt(double[][] doubleMatrix){
-        int[][] intMatrix = new int[doubleMatrix.length][doubleMatrix[0].length];
-        for (int i = 0; i < doubleMatrix.length; i++) {
-            for (int j = 0; j < doubleMatrix[0].length; j++) {
-                intMatrix[i][j]=(int) doubleMatrix[i][j];
-            }
-        }
-        return intMatrix;
     }
 
     public static void printVector (double[] vector) {
