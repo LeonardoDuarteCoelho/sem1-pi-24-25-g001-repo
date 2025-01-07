@@ -291,7 +291,7 @@ public class Main {
 
     //                                       FUNCTION 2
 
-    public static void function2(int numberEigenfaces, File bankOfImagesDirectory) throws FileNotFoundException {
+    public static void function2(int numberEigenfaces, File bankOfImagesDirectory) throws IOException {
         // Example, replace with a method to bring in the array of already defined images
         double[][] allImagesMatrix = allMatrixToVector(bankOfImagesDirectory.listFiles()); // Image
 
@@ -315,12 +315,12 @@ public class Main {
         numberEigenfaces= eigenNumberVerifier(eigenfaces,numberEigenfaces);
         double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numberEigenfaces);
 
-        double[] projectedWeights = computeWeightsForDatabase(centeredImages,selectedEigenfaces);;
+        double[][] projectedWeights = computeWeightsForDatabase(centeredImages,selectedEigenfaces);
         outputFunction2(meanFace, covarianceMatrix, projectedWeights, numberEigenfaces,centeredImages,eigenfaces);
 
     }
 
-    private static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[] projectedWeights, int numberEigenfaces, double[][]centeredImages, double[][]eigenfaces) {
+    private static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[][] projectedWeights, int numberEigenfaces, double[][]centeredImages, double[][]eigenfaces) throws IOException {
         System.out.println("µ Vector:");
         printArray(meanFace);
         System.out.println();
@@ -332,21 +332,33 @@ public class Main {
         // Print the projected weights for the image
         System.out.println("Projected Weights: ");
         for (int i = 0; i < projectedWeights.length; i++) {
-            System.out.printf("  Image %d: ", i+1);
-            System.out.printf("%7.2f",(Math.round(projectedWeights[i]*100)/100.0)); //Prints the result rounded at 0.00
-            System.out.println();
+            System.out.printf("  Image %d:\n", i+1);
+            printMatrix(projectedWeights);
         }
 
-        //Criar um for ‘loop’ para iterar pelas fotos transformadas todas:
-//            GrayscaleArray.arrayToJPG(); //Colocar as fotos para transformar
-//            saveMatrixToCSV();
         double[][] reconstructedMatrixes = reconstructMatrixes(centeredImages, eigenfaces, meanFace);
 
-        System.out.println("Reconstructed Matrixes:");
-        printMatrix(reconstructedMatrixes);
+        for (int i=0;i<reconstructedMatrixes[0].length;i++) {
+            double[][] tempReconstructedImage=arrayToMatrix(reconstructedMatrixes, i);
+            saveMatrixToCSV(tempReconstructedImage, "ImagensReconstruidas/image" + i + ".csv");
+            GrayscaleArray.arrayToJPG(doubleToInt(tempReconstructedImage),"ImagensReconstruidas","image" + i);
+        }
     }
 
-        private static double[][] reconstructMatrixes(double[][] centeredImages, double[][] eigenfaces, double[] meanFace) {
+    private static double[][] arrayToMatrix(double[][] reconstructedMatrices, int i) {
+        // Transforms a column of the reconstructed matrices into a simple matrix that contains the reconstructed image
+        int elementsCounter=reconstructedMatrices.length;
+        double[][] arrayReconstructed= new double[(int) Math.sqrt(elementsCounter)][(int) Math.sqrt(elementsCounter)];
+        int counterPrimary = 0;
+        for (double[] row :arrayReconstructed) {
+            for (int j = 0; j < arrayReconstructed[0].length; j++) {
+                row[j]=reconstructedMatrices[counterPrimary][i];
+            }
+        }
+        return arrayReconstructed;
+    }
+
+    private static double[][] reconstructMatrixes(double[][] centeredImages, double[][] eigenfaces, double[] meanFace) {
             int numImages = centeredImages[0].length; // Number of images (columns)
             int numPixels = centeredImages.length;   // Number of pixels per image (rows)
 
@@ -526,8 +538,8 @@ public class Main {
             double norm = 0.0;
 
             // calculates the normalization of the vector
-            for (int j = 0; j < selectedEigenfaces.length; j++) {
-                norm += selectedEigenfaces[j][i] * selectedEigenfaces[j][i];
+            for (double[] selectedEigenface : selectedEigenfaces) {
+                norm += selectedEigenface[i] * selectedEigenface[i];
             }
             norm = Math.sqrt(norm);
 
@@ -747,29 +759,6 @@ public class Main {
         return result;
     }
 
-    public static double[][] subtractMatrices(double[][] matrix1, double[][] matrix2) {
-        if (checkMatricesDimensions(matrix1, matrix2))
-            return null;
-        int rows = matrix1.length;
-        int cols = matrix1[0].length;
-        double[][] sum = new double[rows][cols];
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                sum[i][j] = matrix1[i][j] - matrix2[i][j];
-            }
-        }
-        return sum;
-    }
-
-    public static boolean checkMatricesDimensions(double[][] matrix1, double[][] matrix2) {
-        if (matrix1.length != matrix2.length || matrix1[0].length != matrix2[0].length) {
-            System.out.println("ERROR: The matrices have different dimensions.");
-            return true;
-        }
-        return false;
-    }
-
-
     public static boolean checkMatricesDimensionsForMultiplication(double[][] matrix1, double[][] matrix2) {
         if (matrix1[0].length != matrix2.length) {
             System.out.println("ERROR: The matrices cannot perform this multiplication operation.");
@@ -831,6 +820,16 @@ public class Main {
             writer.append("\n");
         }
         writer.close();
+    }
+
+    private static int[][] doubleToInt(double[][] doubleMatrix){
+        int[][] intMatrix = new int[doubleMatrix.length][doubleMatrix[0].length];
+        for (int i = 0; i < doubleMatrix.length; i++) {
+            for (int j = 0; j < doubleMatrix[0].length; j++) {
+                intMatrix[i][j]=(int) doubleMatrix[i][j];
+            }
+        }
+        return intMatrix;
     }
 
     public static void printVector (double[] vector) {

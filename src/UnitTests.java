@@ -1,5 +1,3 @@
-package tester;
-
 import func2.Eigenfaces;
 import org.apache.commons.math3.linear.EigenDecomposition;
 import org.apache.commons.math3.linear.MatrixUtils;

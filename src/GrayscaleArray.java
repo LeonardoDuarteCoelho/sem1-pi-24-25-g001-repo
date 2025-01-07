@@ -2,15 +2,7 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class GrayscaleArray {
-    public static void arrayToJPG(int[][] greyscaleData) {
-
-        Scanner scanner = new Scanner(System.in);
-
-        System.out.print("Enter the directory where the image should be saved: ");
-        String dirPath = scanner.nextLine();
-
-        System.out.print("Enter the file name (e.g., output_image.jpg): ");
-        String fileName = scanner.nextLine();
+    public static void arrayToJPG(int[][] greyscaleData,String dirPath,String fileName) {
 
         ImageWriter imageWriter = new ImageWriter();
 
