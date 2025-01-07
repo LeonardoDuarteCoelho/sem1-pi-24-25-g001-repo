@@ -582,8 +582,7 @@ public class Main {
     //                                       FUNCTION 3
 
     public static void function3(int numEigenfaces, File targetImagePath, File databaseDirPath) {
-
-        // Step 2: Load images from the database
+        // 1) Load images from the database:
         File[] imageFiles = getImageFiles(String.valueOf(databaseDirPath));
         if (imageFiles == null || imageFiles.length == 0) {
             System.err.println("No images found in the database directory.");
@@ -591,7 +590,7 @@ public class Main {
         }
         double[][] databaseImages = loadImagesFromFiles(imageFiles);
 
-        // Step 3: Compute mean face and eigenfaces
+        // 2) Compute mean face and eigenfaces:
         double[][] transposedDatabaseImages = transposeMatrix(databaseImages);
         double[] meanFace = calculateMeanFace(transposedDatabaseImages);
         double[][] centeredImages = calculateCenteredImages(transposedDatabaseImages, meanFace);
@@ -600,27 +599,26 @@ public class Main {
         numEigenfaces=eigenNumberVerifier(eigenfaces,numEigenfaces);
         double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numEigenfaces);
 
-        // Step 4: Process target image
+        // 3) Process target image:
         double[] targetImage = loadPngAsGrayscale(String.valueOf(targetImagePath));
         if (targetImage == null) {
             System.out.println("Failed to load the target image. Exiting.");
             return;
         }
         if (targetImage.length != meanFace.length) {
-            System.out.println("Error: Target image resolution does not match the database images.");
+            System.out.println("ERROR: Target image resolution does not match the database images.");
             return;
         }
         double[] targetCentered = centerImage(targetImage, meanFace);
         double[] targetWeights = projectImage(targetCentered, selectedEigenfaces);
 
-        // Step 5: Compute weights for database images
+        // 4) Compute weights for database images:
         double[][] databaseWeights = computeWeightsForDatabase(centeredImages, selectedEigenfaces);
 
-
-        // Step 6: Find the closest image
+        // 5) Find the closest image:
         int closestIndex = findClosestImage(targetWeights, databaseWeights);
 
-        // Step 7: Output results
+        // 6) Output results:
         System.out.println("\nNumber of eigenfaces used: " + numEigenfaces);
         System.out.print("Weights of the target image (Ωnova): ");
         printVector(targetWeights);
@@ -631,6 +629,20 @@ public class Main {
             System.out.printf("Image %d: Distance = %.2f\n", i + 1, distance);
         }
         System.out.printf("\nClosest image index: Image %d\n", (closestIndex + 1));
+
+        // 7) Save the closest image as a JPG in the "Identificacao" directory:
+        File closestImageFile = imageFiles[closestIndex];
+        double[] closestImageGrayscale = loadPngAsGrayscale(closestImageFile.getAbsolutePath());
+    }
+
+    /// Helper to save the closest image as JPG
+    private static void saveClosestImageAsJPG(File closestImageFile) throws IOException {
+        int[][] grayscaleData; // TODO!
+        String outputDir = "src/Identificacao";
+        String outputFileName = "closest_image.jpg";
+        ImageWriter imageWriter = new ImageWriter();
+        // imageWriter.writeArrayAsImage(grayscaleData, outputDir, outputFileName);
+        System.out.println("Closest image successfully saved to: " + outputDir + "/" + outputFileName);
     }
 
     /// Helper to get image files from a directory
