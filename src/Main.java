@@ -36,7 +36,7 @@ public class Main {
         }
     }
 
-    public static String nonInteractiveMode(String parameter, String[] args) {
+    private static String nonInteractiveMode(String parameter, String[] args) {
         for (int i = 0; i < args.length - 1; i++) {
             if (args[i].equals(parameter))
                 return args[i + 1];
@@ -44,7 +44,7 @@ public class Main {
         return null;
     }
 
-    public static String interactiveMode(String parameter) {
+    private static String interactiveMode(String parameter) {
         Scanner read = new Scanner(System.in);
         switch (parameter) {
             case "-f" -> {
@@ -130,7 +130,7 @@ public class Main {
         return numberVectors;
     }
 
-    public static double[][] performSpectralDecomposition(int[][] mainMatrix, int numberOfValues) {
+    private static double[][] performSpectralDecomposition(int[][] mainMatrix, int numberOfValues) {
         double[][] mainMatrixDouble = convertToDoubleMatrix(mainMatrix);
         RealMatrix realMatrix = MatrixUtils.createRealMatrix(mainMatrixDouble);
 
@@ -159,15 +159,15 @@ public class Main {
         return multiplyMatrices(temporaryMultiplication, transposeReducedMatrix);
     }
 
-    public static double[][] getEigenvaluesMatrix(EigenDecomposition eigenDecomposition) {
+    private static double[][] getEigenvaluesMatrix(EigenDecomposition eigenDecomposition) {
         return eigenDecomposition.getD().getData();
     }
 
-    public static double[][] getEigenvectorsMatrix(EigenDecomposition eigenDecomposition) {
+    private static double[][] getEigenvectorsMatrix(EigenDecomposition eigenDecomposition) {
         return eigenDecomposition.getV().getData();
     }
 
-    public static int[] getSortedIndicesByHighestEigenvalues(double[][] eigenvaluesArray) {
+    private static int[] getSortedIndicesByHighestEigenvalues(double[][] eigenvaluesArray) {
         int size = eigenvaluesArray.length;
         double[] eigenvalues = new double[size];
         int[] indices = new int[size];
@@ -209,7 +209,7 @@ public class Main {
         return fullMatrixBuilt.toString();
     }
 
-    public static int[][] inputMatrix(File filePathCSVImage) throws FileNotFoundException {
+    private static int[][] inputMatrix(File filePathCSVImage) throws FileNotFoundException {
         String csvFile = csvFileReader(filePathCSVImage);
         String[] lines = csvFile.split("\n");
 
@@ -287,33 +287,32 @@ public class Main {
 
         System.out.println("\nReconstructed Matrix:");
         printMatrix(rebuiltMatrix);
-        saveMatrixToCSV(rebuiltMatrix, "src/Output/rebuiltMatrix.csv");
+        saveMatrixToCSV(rebuiltMatrix, "Output/rebuiltMatrix.csv");
     }
 
     //                                       FUNCTION 2
 
-    public static void function2(int numberEigenfaces, File bankOfImagesDirectory) throws IOException {
-        // Example, replace with a method to bring in the array of already defined images
+    private static void function2(int numberEigenfaces, File bankOfImagesDirectory) throws IOException {
+        // Example, replace with a method to bring in the array of already defined images.
         double[][] allImagesMatrix = allMatrixToVector(bankOfImagesDirectory.listFiles()); // Image
 
-        // 1) Calculate mean face
+        // 1) Calculate mean face:
         double[] meanFace = calculateMeanFace(allImagesMatrix);
 
-        // 2) Center images, subtracting mean face
+        // 2) Center images, subtracting mean face:
         double[][] centeredImages = calculateCenteredImages(allImagesMatrix, meanFace);
 
-        // 3) Calculate the Covariance Matrix (X^T X / N)
+        // 3) Calculate the Covariance Matrix (X^T X / N):
         double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
 
-        // 4) Perform eigen decomposition on the smaller covariance matrix
+        // 4) Perform eigen decomposition on the smaller covariance matrix:
         EigenDecomposition eigenDecomposition = performEigenDecomposition(covarianceMatrix);
 
-        // 5) Calculate the eigenfaces from the eigenvectors of the smaller covariance matrix
+        // 5) Calculate the eigenfaces from the eigenvectors of the smaller covariance matrix:
         double[][] eigenfaces = calculateEigenfaces(centeredImages, eigenDecomposition);
 
-        // 6) Select the top k eigenfaces
-            //Verifies if k is valid:
-        numberEigenfaces= eigenNumberVerifier(eigenfaces,numberEigenfaces);
+        // 6) Select the top k eigenfaces:
+        numberEigenfaces= eigenNumberVerifier(eigenfaces,numberEigenfaces); // Verifies if k is valid.
         double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numberEigenfaces);
 
         double[][] projectedWeights = computeWeightsForDatabase(centeredImages,selectedEigenfaces);
@@ -341,8 +340,8 @@ public class Main {
 
         for (int i=0;i<reconstructedMatrices[0].length;i++) {
             int[][] tempReconstructedImage=arrayToMatrix(reconstructedMatrices, i);
-            saveMatrixToCSV(convertToDoubleMatrix(reconstructedMatrices), "EigenFaces/image" + i + ".csv");
-            GrayscaleArray.arrayToJPG(tempReconstructedImage,"ImagensReconstruídas","image" + i+".png");
+            saveMatrixToCSV(convertToDoubleMatrix(reconstructedMatrices), "Eigenfaces/image" + (i + 1) + ".csv");
+            GrayscaleArray.arrayToJPG(tempReconstructedImage,"ImagensReconstruidas","image" + (i + 1) +".png");
         }
     }
 
@@ -380,7 +379,7 @@ public class Main {
         }
 
 
-    public static double[][] allMatrixToVector(File[] bankOfImagesArray) throws FileNotFoundException {
+    private static double[][] allMatrixToVector(File[] bankOfImagesArray) throws FileNotFoundException {
         File[] filesCSV= fileTypeDetector(bankOfImagesArray,".csv");
         StringBuilder matrixAllMatrixFiles = new StringBuilder();
         for (File file : filesCSV) {
@@ -396,7 +395,7 @@ public class Main {
         return stringDouble(StringMatrixAllVertical);
     }
 
-    public static String[][] matrixTranspose(String[][] matrix) {
+    private static String[][] matrixTranspose(String[][] matrix) {
         String[][] matrixTransposed = new String[matrix[0].length][matrix.length];
 
         for (int i = 0; i < matrix[0].length; i++) {
@@ -417,7 +416,7 @@ public class Main {
         return matrixFinal;
     }
 
-    public static File[] fileTypeDetector(File[] files,String type) {
+    private static File[] fileTypeDetector(File[] files,String type) {
         StringBuilder csvFiles = new StringBuilder();
         for (File file : files) {
             if (file.toString().endsWith(type)) {
@@ -432,7 +431,7 @@ public class Main {
         return csvFilesArrayFile;
     }
 
-    public static String arrayMatrix(String absolutePath) throws FileNotFoundException {
+    private static String arrayMatrix(String absolutePath) throws FileNotFoundException {
         String matrixCSV = csvFileReader(new File(absolutePath));
         String[] matrixCSVArray = matrixCSV.split("\n");
         StringBuilder arrayMatrix = new StringBuilder();
@@ -445,7 +444,7 @@ public class Main {
         return arrayMatrix.toString();
     }
 
-    public static double[] calculateMeanFace(double[][] matrixAllImages) {
+    private static double[] calculateMeanFace(double[][] matrixAllImages) {
         int numImages = matrixAllImages[0].length;
         int imageVetorSize = matrixAllImages.length;
 
@@ -461,7 +460,7 @@ public class Main {
         return meanFace;
     }
 
-    public static double[][] calculateCenteredImages(double[][] images, double[] meanFace) {
+    private static double[][] calculateCenteredImages(double[][] images, double[] meanFace) {
         int numImages = images[0].length; // Number of images (columns)
         int imageSize = images.length;    // Number of pixels per image (rows)
 
@@ -582,11 +581,11 @@ public class Main {
 
     //                                       FUNCTION 3
 
-    public static void function3(int numEigenfaces, File targetImagePath, File databaseDirPath) throws IOException {
+    private static void function3(int numEigenfaces, File targetImagePath, File databaseDirPath) throws IOException {
         // 1) Load images from the database:
         File[] imageFiles = getImageFiles(String.valueOf(databaseDirPath));
         if (imageFiles == null || imageFiles.length == 0) {
-            System.out.println("No images found in the database directory.");
+            System.out.println("ERROR: No images found in the database directory.");
             return;
         }
         double[][] databaseImages = loadImagesFromFiles(imageFiles);
@@ -603,7 +602,7 @@ public class Main {
         // 3) Process target image:
         double[] targetImage = loadPngAsGrayscale(String.valueOf(targetImagePath));
         if (targetImage == null) {
-            System.out.println("Failed to load the target image. Exiting.");
+            System.out.println("ERROR: Failed to load the target image. Exiting.");
             return;
         }
         if (targetImage.length != meanFace.length) {
@@ -639,7 +638,7 @@ public class Main {
 
     /// Helper to save the closest image as JPG
     private static void saveClosestImageAsJPG(File closestImageFile) throws IOException {
-        int[][] grayscaleData=inputMatrix(closestImageFile); // TODO!
+        int[][] grayscaleData=inputMatrix(closestImageFile);
         String outputDir = "src/Identificacao";
         String outputFileName = "closest_image.jpg";
         ImageWriter imageWriter = new ImageWriter();
@@ -676,7 +675,7 @@ public class Main {
             int height = img.getHeight();
             double[] vectorizedImage = new double[width * height];
 
-            // Convert each pixel to grayscale intensity
+            // Convert each pixel to grayscale intensity:
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
                     int rgb = img.getRGB(x, y);
@@ -684,13 +683,13 @@ public class Main {
                     int green = (rgb >> 8) & 0xFF;
                     int blue = rgb & 0xFF;
 
-                    // Average RGB values to compute grayscale intensity
+                    // Average RGB values to compute grayscale intensity:
                     vectorizedImage[y * width + x] = (red + green + blue) / 3.0;
                 }
             }
             return vectorizedImage;
         } catch (IOException e) {
-            System.err.println("Error loading PNG image: " + imagePath + ". " + e.getMessage());
+            System.out.println("ERROR: Loading PNG image: " + imagePath + ". " + e.getMessage());
             return null;
         }
     }
@@ -719,7 +718,7 @@ public class Main {
         return weights;
     }
 
-    public static int findClosestImage(double[] targetWeights, double[][] baseWeights) {
+    private static int findClosestImage(double[] targetWeights, double[][] baseWeights) {
         int closestIndex = 0;
         double minDistance = calculateEuclideanDistance(targetWeights, baseWeights[0]);
 
@@ -733,7 +732,7 @@ public class Main {
         return closestIndex;
     }
 
-    public static double calculateEuclideanDistance(double[] vector1, double[] vector2) {
+    private static double calculateEuclideanDistance(double[] vector1, double[] vector2) {
         double sum = 0.0;
         for (int i = 0; i < vector1.length; i++) {
             sum += Math.pow(vector1[i] - vector2[i], 2);
@@ -743,7 +742,7 @@ public class Main {
 
     //                                       ALGEBRAIC FUNCTIONS && PRINTER
 
-    public static double[][] transposeMatrix(double[][] matrix) {
+    private static double[][] transposeMatrix(double[][] matrix) {
         int rows = matrix.length;
         int cols = matrix[0].length;
         double[][] transposedMatrix = new double[cols][rows];
@@ -756,7 +755,7 @@ public class Main {
     }
 
 
-    public static double[][] multiplyMatrices(double[][] matrix1, double[][] matrix2) {
+    private static double[][] multiplyMatrices(double[][] matrix1, double[][] matrix2) {
         if (checkMatricesDimensionsForMultiplication(matrix1, matrix2))
             return null;
         int nRows = matrix1.length;
@@ -772,7 +771,7 @@ public class Main {
         return result;
     }
 
-    public static boolean checkMatricesDimensionsForMultiplication(double[][] matrix1, double[][] matrix2) {
+    private static boolean checkMatricesDimensionsForMultiplication(double[][] matrix1, double[][] matrix2) {
         if (matrix1[0].length != matrix2.length) {
             System.out.println("ERROR: The matrices cannot perform this multiplication operation.");
             return true;
@@ -780,7 +779,7 @@ public class Main {
         return false;
     }
 
-    public static double calculateMAE(int[][] originalMatrix, double[][] rebuiltMatrix) {
+    private static double calculateMAE(int[][] originalMatrix, double[][] rebuiltMatrix) {
         double errorMetric = 0;
         int rows = originalMatrix.length;
         int columns = originalMatrix[0].length;
@@ -805,7 +804,7 @@ public class Main {
         return selectedMatrix;
     }
 
-    public static void printMatrix(double[][] matrix) {
+    private static void printMatrix(double[][] matrix) {
         for (double[] row : matrix) {
             for (double value : row) {
                 System.out.printf("%10.2f ", value);
@@ -835,7 +834,7 @@ public class Main {
         writer.close();
     }
 
-    public static void printVector (double[] vector) {
+    private static void printVector (double[] vector) {
         for (double value : vector) {
             System.out.printf("%8.3f ", value);
         }
