@@ -1,1 +1,1 @@
-This Directory will be used in Function 1 to save the rebuilt .csv matrix.
+This Directory will be used in Function 1 to save the rebuilt .csv matrix and in Function 4 to save the new .jpg images using eigenfaces.

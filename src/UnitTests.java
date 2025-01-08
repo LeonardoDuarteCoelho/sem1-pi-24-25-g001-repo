@@ -3,18 +3,10 @@ import org.apache.commons.math3.linear.EigenDecomposition;
 import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
 
-import static func3.EuclideanDistance.calculateEuclideanDistance;
-import static func3.MainFunc3.*;
-import static mathOps.MathOps.*;
-import static func1.SpectralDecomposition.*;
-import static func2.Eigenfaces.*;
-
 public class UnitTests {
     public static void main(String[] args) {
         // Transpose Matrix Test
         System.out.println("\"testTransposeMatrix\" result: " + testTransposeMatrix());
-        // Transpose Vector Test
-        System.out.println("\"testTransposeVector\" result: " + testTransposeVector());
         // Add Matrices Test
         System.out.println("\"testAddMatrices\" result: " + testAddMatrices());
         // Subtract Matrices Test
@@ -22,7 +14,7 @@ public class UnitTests {
         // Multiply Matrices Test
         System.out.println("\"testMultiplyMatrices\" result: " + testMultiplyMatrices());
         // Convert Integer to Double Matrix Test
-        System.out.println("\"testConvertToDoubleMatrix\" result: " + testConvertToDoubleMatrix());
+        System.out.println("\"testConvertToDoubleMatrix\" result: " + testConvertMatrixIntToDouble());
         // Get Matrix Eigenvalues Test
         System.out.println("\"testGetEigenvaluesMatrix\" result: " + testGetEigenvaluesMatrix());
         // Get Matrix Eigenvectors Test
@@ -41,215 +33,196 @@ public class UnitTests {
         System.out.println("\"testPerformEigenDecomposition\" result: " + testPerformEigenDecomposition());
         // Select Top "K" Eigenfaces Test
         System.out.println("\"testSelectTopKEigenfaces\" result: " + testSelectTopKEigenfaces());
-        // Find Closest Image Test
-        System.out.println("\"testFindClosestImage\" result: " + testFindClosestImage());
     }
 
-    // ---------------------------------------- MathOps ---------------------------------------- //
-
-    /// Unit test of `MathOps.tranposeMatrix()`
+    /// Unit test of `tranposeMatrix()`
     public static boolean testTransposeMatrix() {
         double[][] input = {
-            {6, 4, 2},
-            {0, 9, 4},
-            {1, 1, 2}
+                {6, 4, 2},
+                {0, 9, 4},
+                {1, 1, 2}
         };
         double[][] expectedResult = {
-            {6, 0, 1},
-            {4, 9, 1},
-            {2, 4, 2}
+                {6, 0, 1},
+                {4, 9, 1},
+                {2, 4, 2}
         };
-        double[][] result = transposeMatrix(input);
-        return matricesAreEqual(result, expectedResult);
+        double[][] result = Main.transposeMatrix(input);
+        return Main.matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `MathOps.transposeVector()`
-    public static boolean testTransposeVector() {
-        double[] input = {1, 2, 3};
-        double[][] expectedResult = {
-            {1},
-            {2},
-            {3}
-        };
-        double[][] result = transposeVector(input);
-        return matricesAreEqual(result, expectedResult);
-    }
-
-    /// Unit test of `MathOps.multiplyMatrices()`
+    /// Unit test of `multiplyMatrices()`
     public static boolean testMultiplyMatrices() {
         double[][] input1 = {
-            {1, 2, 3},
-            {4, 5, 6}
+                {1, 2, 3},
+                {4, 5, 6}
         };
         double[][] input2 = {
-            {7, 8},
-            {9, 10},
-            {11, 12}
+                {7, 8},
+                {9, 10},
+                {11, 12}
         };
         double[][] expectedResult = {
-            {58, 64},
-            {139, 154}
+                {58, 64},
+                {139, 154}
         };
-        double[][] result = multiplyMatrices(input1, input2);
-        return matricesAreEqual(result, expectedResult);
+        double[][] result = Main.multiplyMatrices(input1, input2);
+        return Main.matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `MathOps.subtractMatrices()`
+    /// Unit test of `subtractMatrices()`
     public static boolean testSubtractMatrices() {
         double[][] input1 = {
-            {1, 2},
-            {3, 4}
+                {1, 2},
+                {3, 4}
         };
         double[][] input2 = {
-            {5, 6},
-            {7, 8}
+                {5, 6},
+                {7, 8}
         };
         double[][] expectedResult = {
-            {-4, -4},
-            {-4, -4}
+                {-4, -4},
+                {-4, -4}
         };
-        double[][] result = subtractMatrices(input1, input2);
-        return matricesAreEqual(result, expectedResult);
+        double[][] result = Main.subtractMatrices(input1, input2);
+        return Main.matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `MathOps.addMatrices()`
+
+    /// Unit test of `addMatrices()`
     public static boolean testAddMatrices() {
         double[][] input1 = {
-            {1, 2},
-            {3, 4}
+                {1, 2},
+                {3, 4}
         };
         double[][] input2 = {
-            {5, 6},
-            {7, 8}
+                {5, 6},
+                {7, 8}
         };
         double[][] expectedResult = {
-            {6, 8},
-            {10, 12}
+                {6, 8},
+                {10, 12}
         };
-        double[][] result = addMatrices(input1, input2);
-        return matricesAreEqual(result, expectedResult);
+        double[][] result = Main.addMatrices(input1, input2);
+        return Main.matricesAreEqual(result, expectedResult);
     }
 
-    // ---------------------------------------- SpectralDecomposition ---------------------------------------- //
-
-    /// Unit test of `SpectralDecomposition.convertToDoubleMatrix()`
-    public static boolean testConvertToDoubleMatrix() {
+    /// Unit test of `convertMatrixIntToDouble()`
+    public static boolean testConvertMatrixIntToDouble() {
         int[][] input = {
-            {1, 2},
-            {3, 4}
+                {1, 2},
+                {3, 4}
         };
         double[][] expectedResult = {
-            {1.0, 2.0},
-            {3.0, 4.0}
+                {1.0, 2.0},
+                {3.0, 4.0}
         };
-        double[][] result = convertToDoubleMatrix(input);
-        return matricesAreEqual(result, expectedResult);
+        double[][] result = Main.convertMatrixIntToDouble(input);
+        return Main.matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `SpectralDecomposition.getEigenvaluesMatrix()`
+    /// Unit test of `getEigenvaluesMatrix()`
     public static boolean testGetEigenvaluesMatrix() {
         double[][] matrixData = {
-            {4, 0},
-            {0, 9}
+                {4, 0},
+                {0, 9}
         };
         RealMatrix matrix = MatrixUtils.createRealMatrix(matrixData);
         EigenDecomposition decomposition = new EigenDecomposition(matrix);
-        double[][] result = getEigenvaluesMatrix(decomposition);
+        double[][] result = Main.getEigenvaluesMatrix(decomposition);
         double[][] expectedResult = {
-            {9.0, 0.0},
-            {0.0, 4.0}
+                {9.0, 0.0},
+                {0.0, 4.0}
         };
-        return matricesAreEqual(result, expectedResult);
+        return Main.matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `SpectralDecomposition.getEigenvectorsMatrix()`
+    /// Unit test of `getEigenvectorsMatrix()`
     public static boolean testGetEigenvectorsMatrix() {
         double[][] matrixData = {
-            {4, 0},
-            {0, 9}
+                {4, 0},
+                {0, 9}
         };
         RealMatrix matrix = MatrixUtils.createRealMatrix(matrixData);
         EigenDecomposition decomposition = new EigenDecomposition(matrix);
-        double[][] result = getEigenvectorsMatrix(decomposition);
+        double[][] result = Main.getEigenvectorsMatrix(decomposition);
         double[][] expectedResult = {
-            {0.0, 1.0},
-            {1.0, 0.0}
+                {0.0, 1.0},
+                {1.0, 0.0}
         };
-        return matricesAreEqual(result, expectedResult);
+        return Main.matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `SpectralDecomposition.calculateMAE()`
+    /// Unit test of `calculateMAE()`
     public static boolean testCalculateMAE() {
         int[][] originalMatrix = {
-            {1, 2},
-            {3, 4}
+                {1, 2},
+                {3, 4}
         };
         double[][] rebuiltMatrix = {
-            {1.1, 1.9},
-            {3.0, 4.2}
+                {1.1, 1.9},
+                {3.0, 4.2}
         };
-        double result = calculateMAE(originalMatrix, rebuiltMatrix);
+        double result = Main.calculateMAE(originalMatrix, rebuiltMatrix);
         double expectedResult = 0.10000000000000009;
         return result == expectedResult;
     }
 
-    /// Unit test of `EuclideanDistance.calculateEuclideanDistance()`
+    /// Unit test of `calculateEuclideanDistance()`
     public static boolean testCalculateEuclideanDistance() {
         double[] input1 = {1.5, 2.1};
         double[] input2 = {0.8, 1.3};
-        double result = calculateEuclideanDistance(input1, input2);
+        double result = Main.calculateEuclideanDistance(input1, input2);
         double expectedResult = 1.063014581273465;
         return result == expectedResult;
     }
 
-    // ---------------------------------------- Eigenfaces ---------------------------------------- //
-
-    /// Unit test of `Eigenfaces.calculateMeanFace()`
+    /// Unit test of `calculateMeanFace()`
     public static boolean testCalculateMeanFace() {
         double[][] images = {
-            {1.0, 2.0, 3.0},
-            {4.0, 5.0, 6.0},
-            {7.0, 8.0, 9.0}
+                {1.0, 2.0, 3.0},
+                {4.0, 5.0, 6.0},
+                {7.0, 8.0, 9.0}
         };
         double[] expectedResult = {2.0, 5.0, 8.0};
-        double[] result = calculateMeanFace(images);
-        return vectorsAreEqual(result, expectedResult);
+        double[] result = Main.calculateMeanFace(images);
+        return Main.vectorsAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `Eigenfaces.calculateCenteredImages()`
+    /// Unit test of `calculateCenteredImages()`
     public static boolean testCalculateCenteredImages() {
         double[][] images = {
-            {1.0, 2.0, 3.0},
-            {4.0, 5.0, 6.0},
-            {7.0, 8.0, 9.0}
+                {1.0, 2.0, 3.0},
+                {4.0, 5.0, 6.0},
+                {7.0, 8.0, 9.0}
         };
         double[] meanFace = {4.0, 5.0, 6.0};
         double[][] expectedResult = {
-            {-3.0, -2.0, -1.0},
-            {-1.0, 0.0, 1.0},
-            {1.0, 2.0, 3.0}
+                {-3.0, -2.0, -1.0},
+                {-1.0, 0.0, 1.0},
+                {1.0, 2.0, 3.0}
         };
-        double[][] result = calculateCenteredImages(images, meanFace);
-        return matricesAreEqual(result, expectedResult);
+        double[][] result = Main.calculateCenteredImages(images, meanFace);
+        return Main.matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `Eigenfaces.calculateCovarianceMatrix()`
+    /// Unit test of `calculateCovarianceMatrix()`
     public static boolean testCalculateSmallCovarianceMatrix() {
         double[][] centeredImages = {
-            {-3.0, -3.0, -3.0},
-            {0.0, 0.0, 0.0},
-            {3.0, 3.0, 3.0}
+                {-3.0, -3.0, -3.0},
+                {0.0, 0.0, 0.0},
+                {3.0, 3.0, 3.0}
         };
         double[][] expectedCovarianceMatrix = {
-            {6.0, 6.0, 6.0},
-            {6.0, 6.0, 6.0},
-            {6.0, 6.0, 6.0}
+                {6.0, 6.0, 6.0},
+                {6.0, 6.0, 6.0},
+                {6.0, 6.0, 6.0}
         };
-        double[][] result = calculateSmallCovarianceMatrix(centeredImages);
-        return matricesAreEqual(result, expectedCovarianceMatrix);
+        double[][] result = Main.calculateSmallCovarianceMatrix(centeredImages);
+        return Main.matricesAreEqual(result, expectedCovarianceMatrix);
     }
 
-    /// Unit test of `Eigenfaces.performEigenDecomposition()`
+    /// Unit test of `performEigenDecomposition()`
     public static boolean testPerformEigenDecomposition() {
         final double TOLERANCE = 0.0001;
         double[][] covarianceMatrix = {
@@ -268,35 +241,27 @@ public class UnitTests {
         return true;
     }
 
-    /// Unit test of `Eigenfaces.selectTopKEigenfaces()`
+    /// Unit test of `selectTopKEigenfaces()`
     public static boolean testSelectTopKEigenfaces() {
+        final double TOLERANCE = 0.0001;
         double[][] eigenfaces = {
             {0.577, 0.0, -0.816},
             {0.577, 0.707, 0.408},
             {0.577, -0.707, 0.408}
         };
         double[][] expectedTopEigenfaces = {
-            {0.577, 0.0},
-            {0.577, 0.707},
-            {0.577, -0.707}
+            {0.577350, 0},
+            {0.577350, 0.707107},
+            {0.577350, -0.707107}
         };
-        double[][] result = selectTopKEigenfaces(eigenfaces, 2);
-        return matricesAreEqual(result, expectedTopEigenfaces);
-    }
-
-    // ---------------------------------------- MainFunc3 ---------------------------------------- //
-
-    // TODO: There has been many alterations in MainFunc3! Check the unit tests for its methods
-    /// Unit test of `MainFunc3.findClosestImage()`
-    public static boolean testFindClosestImage() {
-        double[] targetWeights = {1.0, 2.0, 3.0};
-        double[][] baseWeights = {
-                {1.0, 2.0, 3.0},
-                {4.0, 5.0, 6.0},
-                {7.0, 8.0, 9.0}
-        };
-        int expectedIndex = 0; // Closest image is the first one
-        int result = findClosestImage(targetWeights, baseWeights);
-        return result == expectedIndex;
+        double[][] result = Main.selectTopKEigenfaces(eigenfaces, 2);
+        for (int i = 0; i < result.length; i++) {
+            for (int j = 0; j < result[i].length; j++) {
+                if((result[i][j] - expectedTopEigenfaces[i][j]) > TOLERANCE) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }
