@@ -49,7 +49,7 @@ public class Main {
         switch (parameter) {
             case "-f" -> {
                 System.out.println("Please provide some arguments, such as:");
-                System.out.print("The function you want to execute (1/2/3): ");
+                System.out.print("The function you want to execute (1/2/3/4): ");
                 return String.valueOf(read.nextInt());
             }
             case "-k" -> {
@@ -75,8 +75,8 @@ public class Main {
             System.out.println("ERROR: Number of vectors can only be equal to -1 or a positive number!");
             return false;
         }
-        if (function < 1 || function > 3) {
-            System.out.println("ERROR: Function can only be 1, 2 or 3!");
+        if (function < 1 || function > 4) {
+            System.out.println("ERROR: Function can only be 1, 2, 3 or 4!");
             return false;
         }
         if (function != 2 && !filePathCSVImage.isFile()) {
@@ -94,8 +94,9 @@ public class Main {
     private static void functionCaller(int function, int numberVectors, File filePathCSVImage, File directoryPathBankImages) throws IOException {
         switch (function) {
             case 1 -> function1(numberVectors, filePathCSVImage);
-            case 2 -> function2(numberVectors,directoryPathBankImages);
-            case 3 -> function3(numberVectors,filePathCSVImage,directoryPathBankImages);
+            case 2 -> function2(numberVectors, directoryPathBankImages);
+            case 3 -> function3(numberVectors, filePathCSVImage, directoryPathBankImages);
+            case 4 -> function4(numberVectors, filePathCSVImage);
         }
     }
 
@@ -738,6 +739,12 @@ public class Main {
             sum += Math.pow(vector1[i] - vector2[i], 2);
         }
         return Math.sqrt(sum);
+    }
+
+    //                                       FUNCTION 4
+
+    private static void function4(int numberVectors, File filePathCSVImage) {
+        
     }
 
     //                                       ALGEBRAIC FUNCTIONS && PRINTER
