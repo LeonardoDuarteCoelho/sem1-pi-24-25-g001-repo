@@ -346,17 +346,18 @@ public class Main {
         }
     }
 
-    public static int[][] convertArrayToMatrix(int[][] reconstructedMatrices, int i) {
+    public static int[][] convertArrayToMatrix(int[][] allMatrices, int i) {
         // Transforms a column of the reconstructed matrices into a simple matrix that contains the reconstructed image
-        int elementsCounter=reconstructedMatrices.length;
-        int[][] arrayReconstructed= new int[(int) Math.sqrt(elementsCounter)][(int) Math.sqrt(elementsCounter)];
-        int counterPrimary = 0;
-        for (int[] row :arrayReconstructed) {
-            for (int j = 0; j < arrayReconstructed[0].length; j++) {
-                row[j]=reconstructedMatrices[counterPrimary][i];
+        int matrixSize= (int) Math.sqrt(allMatrices.length);
+        int[][] finalMatrix= new int[matrixSize][matrixSize];
+        int j=0;
+        for (int k = 0; k < matrixSize; k++) {
+            for (int l = 0; l < matrixSize; l++) {
+                finalMatrix[k][l] = allMatrices[j][i];
+                j++;
             }
         }
-        return arrayReconstructed;
+        return finalMatrix;
     }
 
     public static int[][] reconstructMatrices(double[][] centeredImages, double[][] eigenfaces, double[] meanFace) {
