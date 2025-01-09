@@ -63,7 +63,7 @@ public class Main {
                 return String.valueOf(read.nextInt());
             }
             case "-i" -> {
-                System.out.print("The filepath of the .csv file that contains the matrix/image: ");
+                System.out.print("The filepath of the .png file that contains the matrix/image: ");
                 return read.next();
             }
             case "-d" -> {
@@ -109,10 +109,11 @@ public class Main {
     //                                       FUNCTION 1
 
     public static void function1(int numberVectors, File filePathCSVImage) throws IOException {
-        int[][] rawMainMatrix = inputMatrix(filePathCSVImage);
-        if (!verifyMatrix(rawMainMatrix))
-            return;
         // Pulling the 2D array data from the CSV file
+        int[][] rawMainMatrix = inputMatrix(filePathCSVImage);
+        if (!verifyMatrix(rawMainMatrix)) {
+            return;
+        }
 
         // Convert the 2D array to a RealMatrix
         double[][] mainMatrix = convertMatrixIntToDouble(rawMainMatrix);// Verified by the previous class once we join everything this will not be an error
@@ -568,7 +569,7 @@ public class Main {
 
     //                                       FUNCTION 3
 
-    public static void function3(int numEigenfaces, File targetImagePath, File databaseDirPath) throws IOException {
+    public static void function3(int numEigenfaces, File targetImagePath, File databaseDirPath) throws IOException{
         // 1) Load images from the database:
         File[] imageFiles = getImageFiles(String.valueOf(databaseDirPath));
         if (imageFiles == null || imageFiles.length == 0) {
@@ -587,13 +588,8 @@ public class Main {
         double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numEigenfaces);
 
         // 3) Process target image:
-        double[] targetImage = loadPngAsGrayscale(String.valueOf(targetImagePath));
-        if (targetImage == null) {
-            System.out.println("ERROR: Failed to load the target image. Exiting.");
-            return;
-        }
-        if (targetImage.length != meanFace.length) {
-            System.out.println("ERROR: Target image resolution does not match the database images.");
+        double[] targetImage = validateTargetImage(targetImagePath,meanFace);
+        if (targetImage == null){
             return;
         }
         double[] targetCentered = centerImage(targetImage, meanFace);
@@ -605,22 +601,8 @@ public class Main {
         // 5) Find the closest image:
         int closestIndex = findClosestImage(targetWeights, databaseWeights);
 
-        // 6) Output results:
-        System.out.println("\nNumber of eigenfaces used: " + numEigenfaces);
-        System.out.print("Weights of the target image (Ωnova): ");
-        printVector(targetWeights);
-        System.out.println();
-        System.out.println("\nDistances to database images:");
-        for (int i = 0; i < databaseWeights.length; i++) {
-            double distance = calculateEuclideanDistance(targetWeights, databaseWeights[i]);
-            System.out.printf("Image %d: Distance = %.2f\n", i + 1, distance);
-        }
-        System.out.printf("\nClosest image index: Image %d\n", (closestIndex + 1));
-
-        // 7) Save the closest image as a JPG in the "Identificacao" directory:
-        File closestImageFile = imageFiles[closestIndex];
-        File outputClosestImageFile = new File("Identificacao/closest_Image.jpg");
-        Files.copy(closestImageFile.toPath(),outputClosestImageFile.toPath());
+        // Output
+        outputFunction3(numEigenfaces,targetWeights,databaseWeights,closestIndex,imageFiles);
     }
 
     public static void saveClosestImageAsJPG(File closestImageFile) throws IOException {
@@ -719,6 +701,37 @@ public class Main {
             sum += Math.pow(vector1[i] - vector2[i], 2);
         }
         return Math.sqrt(sum);
+    }
+
+    public static double[] validateTargetImage(File targetImagePath, double[] meanFace) {
+        double[] targetImage = loadPngAsGrayscale(String.valueOf(targetImagePath));
+        if (targetImage == null) {
+            System.out.println("ERROR: Failed to load the target image. Exiting.");
+            return null;
+        }
+        if (targetImage.length != meanFace.length) {
+            System.out.println("ERROR: Target image resolution does not match the database images.");
+            return null;
+        }
+        return targetImage;
+    }
+
+    public static void outputFunction3 (int numEigenfaces, double[] targetWeights,double[][] databaseWeights, int closestIndex, File[] imageFiles )throws IOException{
+        System.out.println("\nNumber of eigenfaces used: " + numEigenfaces);
+        System.out.print("Weights of the target image (Ωnova): ");
+        printVector(targetWeights);
+        System.out.println();
+        System.out.println("\nDistances to database images:");
+        for (int i = 0; i < databaseWeights.length; i++) {
+            double distance = calculateEuclideanDistance(targetWeights, databaseWeights[i]);
+            System.out.printf("Image %d: Distance = %.2f\n", i + 1, distance);
+        }
+        System.out.printf("\nClosest image index: Image %d\n", (closestIndex + 1));
+
+        // Save the closest image as a JPG in the "Identificacao" directory:
+        File closestImageFile = imageFiles[closestIndex];
+        File outputClosestImageFile = new File("Identificacao/closest_Image.jpg");
+        Files.copy(closestImageFile.toPath(),outputClosestImageFile.toPath());
     }
 
     //                                       FUNCTION 4
