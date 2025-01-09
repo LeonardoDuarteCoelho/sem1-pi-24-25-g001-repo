@@ -9,6 +9,7 @@ import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Random;
 import java.util.Scanner;
 
 public class Main {
@@ -102,7 +103,7 @@ public class Main {
             case 1 -> function1(numberVectors, filePathCSVImage);
             case 2 -> function2(numberVectors, directoryPathBankImages);
             case 3 -> function3(numberVectors, filePathCSVImage, directoryPathBankImages);
-            case 4 -> function4(numberVectors, filePathCSVImage,directoryPathBankImages);
+            case 4 -> function4(numberVectors, directoryPathBankImages);
         }
     }
 
@@ -736,9 +737,81 @@ public class Main {
 
     //                                       FUNCTION 4
 
-    public static void function4(int numberVectors, File filePathCSVImage, File directoryPathBankImages) {
-        
+    public static void function4(int numberVectors, File directoryPathBankImages) throws IOException {
+        final int IMG_SIZE = 64;
+        final String outputDir = "Output";
+        ImageWriter imageWriter = new ImageWriter();
+
+        double[][] allImagesMatrix = convertAllMatrixToVector(directoryPathBankImages.listFiles()); // Image
+
+        // 1) Calculate mean face:
+        double[] meanFace = calculateMeanFace(allImagesMatrix);
+
+        // 2) Center images, subtracting mean face:
+        double[][] centeredImages = calculateCenteredImages(allImagesMatrix, meanFace);
+
+        // 3) Calculate the Covariance Matrix (X^T X / N):
+        double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
+        int numberOfImages = covarianceMatrix.length;
+
+        // 4) Perform eigen decomposition on the smaller covariance matrix:
+        EigenDecomposition eigenDecomposition = performEigenDecomposition(covarianceMatrix);
+
+        // 5) Calculate the eigenfaces from the eigenvectors of the smaller covariance matrix:
+        double[][] eigenfaces = calculateEigenfaces(centeredImages, eigenDecomposition);
+
+        // 6) Get eigenvalues:
+        double[] eigenvalues = eigenDecomposition.getRealEigenvalues();
+
+        // 7) Generate images using eigenfaces:
+        for (int i = 0; i < numberOfImages; i++) {
+            // Generate a new image:
+            double[] newImage = applyImageGeneratingFormula(meanFace, eigenfaces, eigenvalues, numberVectors);
+
+            // Convert the 1D image array to a 2D grayscale array:
+            int[][] grayscaleImage = vectorToGrayscaleArray(newImage, IMG_SIZE);
+
+            // Save the image to the output directory
+            String outputFileName = "generated_image_" + (i + 1) + ".jpg";
+            imageWriter.writeArrayAsImage(grayscaleImage, outputDir, outputFileName);
+            System.out.println("Image " + (i + 1) + " successfully saved to: " + outputDir + "/" + outputFileName);
+        }
     }
+
+    public static double[] applyImageGeneratingFormula(
+        double[] meanFace,
+        double[][] eigenfaces,
+        double[] eigenvalues,
+        int numberEigenfaces) {
+        Random random = new Random();
+        double[] newImage = meanFace.clone();
+
+        // Generate random weights and add the weighted eigenfaces
+        for (int i = 0; i < numberEigenfaces; i++) {
+            double lambdaSqrt = Math.sqrt(eigenvalues[i]);
+            double weight = random.nextDouble() * (2 * lambdaSqrt) - lambdaSqrt; // Random in [-sqrt(lambda), +sqrt(lambda)]
+
+            for (int j = 0; j < eigenfaces[i].length; j++) { // Fix: Use eigenfaces[i].length to prevent overflow
+                newImage[j] += weight * eigenfaces[i][j];
+            }
+        }
+        return newImage;
+    }
+
+    public static int[][] vectorToGrayscaleArray(double[] vector, int size) {
+        int[][] grayscaleArray = new int[size][size];
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                int index = y * size + x;
+                int pixelValue = (int) Math.round(vector[index]);
+
+                // Clamp pixel values between 0 and 255
+                grayscaleArray[y][x] = Math.max(0, Math.min(255, pixelValue));
+            }
+        }
+        return grayscaleArray;
+    }
+
 
     //                                       ALGEBRAIC FUNCTIONS && PRINTER
 
