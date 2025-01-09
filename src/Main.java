@@ -118,11 +118,10 @@ public class Main {
         // Creates all the matrices necessary for the spectral decomposition
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
-        int[] sortedIndices = getSortedIndicesByHighestEigenvalues(eigenvaluesArray);
 
         numberVectors= verifyNumberVectors(numberVectors,rawMainMatrix);
         double[][] rebuiltMatrix = performSpectralDecomposition(rawMainMatrix, numberVectors);
-        outputFunction1(numberVectors, eigenvaluesArray, eigenvectorsArray, rawMainMatrix, rebuiltMatrix,sortedIndices);
+        outputFunction1(numberVectors, eigenvaluesArray, eigenvectorsArray, rawMainMatrix, rebuiltMatrix);
     }
 
     public static int verifyNumberVectors(int numberVectors, int[][] rawMainMatrix) {
@@ -138,19 +137,20 @@ public class Main {
         EigenDecomposition eigenDecomposition = new EigenDecomposition(realMatrix);
         double[][] eigenvectorsArray = getEigenvectorsMatrix(eigenDecomposition);
         double[][] eigenvaluesArray = getEigenvaluesMatrix(eigenDecomposition);
-        int[] sortedIndices = getSortedIndicesByHighestEigenvalues(eigenvaluesArray);
 
-        double[][] reducedEigenvectorsArray = selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues,sortedIndices);
-        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues,sortedIndices);
+        double[][] reducedEigenvectorsArray = selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues);
+        double[][] reducedEigenvaluesArray = selectEigenvaluesMatrix(eigenvaluesArray, numberOfValues);
         double[][] transposeReducedMatrix = transposeMatrix(reducedEigenvectorsArray);
 
         return getApproximationOfMainMatrix(reducedEigenvectorsArray, reducedEigenvaluesArray, transposeReducedMatrix);
     }
 
-    public static double[][] selectEigenvaluesMatrix(double[][] eigenvaluesArray, int numberOfValues, int[] sortedIndices) {
+    public static double[][] selectEigenvaluesMatrix(double[][] eigenvaluesArray, int numberOfValues) {
         double[][] selectedMatrix = new double[numberOfValues][numberOfValues];
         for (int i = 0; i < numberOfValues; i++) {
-            selectedMatrix[i][i] = eigenvaluesArray[sortedIndices[i]][sortedIndices[i]];
+            for (int j = 0; j < numberOfValues; j++) {
+                        selectedMatrix[i][j] = eigenvaluesArray[i][j];
+            }
         }
         return selectedMatrix;
     }
@@ -166,26 +166,6 @@ public class Main {
 
     public static double[][] getEigenvectorsMatrix(EigenDecomposition eigenDecomposition) {
         return eigenDecomposition.getV().getData();
-    }
-
-    public static int[] getSortedIndicesByHighestEigenvalues(double[][] eigenvaluesArray) {
-        int size = eigenvaluesArray.length;
-        double[] eigenvalues = new double[size];
-        int[] indices = new int[size];
-        for (int i = 0; i < size; i++) {
-            eigenvalues[i] = eigenvaluesArray[i][i];
-            indices[i] = i;
-        }
-        for (int i = 0; i < size - 1; i++) {
-            for (int j = 0; j < size - i - 1; j++) {
-                if (eigenvalues[indices[j]] <= eigenvalues[indices[j + 1]]) {
-                    int temp = indices[j];
-                    indices[j] = indices[j + 1];
-                    indices[j + 1] = temp;
-                }
-            }
-        }
-        return indices;
     }
 
     public static double[][] convertMatrixIntToDouble(int[][] rawMatrix) {
@@ -267,8 +247,7 @@ public class Main {
             double[][] eigenvaluesArray,
             double[][] eigenvectorsArray,
             int[][] rawMainMatrix,
-            double[][] rebuiltMatrix,
-            int[] sortedIndices) throws IOException {
+            double[][] rebuiltMatrix) throws IOException {
 
 
         System.out.println("Spectral Decomposition Results:");
@@ -277,11 +256,11 @@ public class Main {
 
         System.out.println("\nTop Eigenvalues:");
         for (int i = 0; i < numberOfValues; i++) {
-            System.out.printf("Eigenvalue %d: %.2f%n", i + 1, eigenvaluesArray[sortedIndices[i]][sortedIndices[i]]);
+            System.out.printf("Eigenvalue %d: %.2f%n", i + 1, eigenvaluesArray[i][i]);
         }
 
         System.out.println("\nCorresponding Eigenvectors:");
-        printMatrix(selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues,sortedIndices));
+        printMatrix(selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues));
 
         double EAM = calculateMAE(rawMainMatrix, rebuiltMatrix);
         System.out.printf("Mean Absolute Error (MAE): %.2f%n", EAM);
@@ -638,7 +617,6 @@ public class Main {
         Files.copy(closestImageFile.toPath(),outputClosestImageFile.toPath());
     }
 
-    /// Helper to save the closest image as JPG
     public static void saveClosestImageAsJPG(File closestImageFile) throws IOException {
         int[][] grayscaleData=inputMatrix(closestImageFile);
         String outputDir = "src/Identificacao";
@@ -647,7 +625,6 @@ public class Main {
         imageWriter.writeArrayAsImage(grayscaleData, outputDir, outputFileName);
     }
 
-    /// Helper to get image files from a directory
     public static File[] getImageFiles(String directoryPath) {
         File directory = new File(directoryPath);
         if (!directory.exists() || !directory.isDirectory()) {
@@ -656,7 +633,6 @@ public class Main {
         return directory.listFiles((file, name) -> name.toLowerCase().endsWith(".png"));
     }
 
-    /// Helper to load images as vectors from PNG files
     public static double[][] loadImagesFromFiles(File[] imageFiles) {
         double[][] images = new double[imageFiles.length][];
         for (int i = 0; i < imageFiles.length; i++) {
@@ -665,7 +641,6 @@ public class Main {
         return images;
     }
 
-    /// Helper to load a grayscale image from a PNG file
     public static double[] loadPngAsGrayscale(String imagePath) {
         try {
             BufferedImage img = ImageIO.read(new File(imagePath));
@@ -696,7 +671,6 @@ public class Main {
         }
     }
 
-    /// Helper to center a single image
     public static double[] centerImage(double[] image, double[] meanFace) {
         double[] centered = new double[image.length];
         for (int i = 0; i < image.length; i++) {
@@ -705,7 +679,6 @@ public class Main {
         return centered;
     }
 
-    /// Helper to compute weights for all database images
     public static double[][] computeWeightsForDatabase(double[][] centeredImages, double[][] selectedEigenfaces) {
         int numImages = centeredImages[0].length; // Number of images
         int numEigenfaces = selectedEigenfaces.length; // Number of eigenfaces
@@ -836,12 +809,12 @@ public class Main {
     }
 
 
-    public static double[][] selectEigenvectorsMatrix(double[][] matrix, int numberOfValues, int[]sortedIndices) {
+    public static double[][] selectEigenvectorsMatrix(double[][] matrix, int numberOfValues) {
         int rows = matrix.length;
         double[][] selectedMatrix = new double[rows][numberOfValues];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < numberOfValues; j++) {
-                selectedMatrix[i][j] = matrix[i][sortedIndices[j]];
+                selectedMatrix[i][j] = matrix[i][j];
             }
         }
         return selectedMatrix;
