@@ -19,8 +19,14 @@ public class Main {
 
         int function = Integer.parseInt(grabInput(args, "-f"));
         int numberVectors = Integer.parseInt(grabInput(args, "-k"));
-        String filePathCSVImage = grabInput(args, "-i");
-        String directoryPathBankImages = grabInput(args, "-d");
+        String directoryPathBankImages = "";
+        String filePathCSVImage="";
+        if (function != 2) {
+            filePathCSVImage = grabInput(args, "-i");
+        }
+        if (function != 1) {
+            directoryPathBankImages = grabInput(args, "-d");
+        }
 
         if (catchInvalidInput(function, numberVectors, new File(filePathCSVImage), new File(directoryPathBankImages)))
             callFunction(function, numberVectors, new File(filePathCSVImage), new File(directoryPathBankImages));
@@ -96,7 +102,7 @@ public class Main {
             case 1 -> function1(numberVectors, filePathCSVImage);
             case 2 -> function2(numberVectors, directoryPathBankImages);
             case 3 -> function3(numberVectors, filePathCSVImage, directoryPathBankImages);
-            case 4 -> function4(numberVectors, filePathCSVImage);
+            case 4 -> function4(numberVectors, filePathCSVImage,directoryPathBankImages);
         }
     }
 
@@ -744,7 +750,7 @@ public class Main {
 
     //                                       FUNCTION 4
 
-    public static void function4(int numberVectors, File filePathCSVImage) {
+    public static void function4(int numberVectors, File filePathCSVImage, File directoryPathBankImages) {
         
     }
 
