@@ -310,7 +310,7 @@ public class Main {
 
     public static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[][] projectedWeights, int numberEigenfaces, double[][]centeredImages, double[][]eigenfaces) throws IOException {
         System.out.println("µ Vector:");
-        printArray(meanFace);
+        printVector(meanFace);
         System.out.println();
         System.out.println("Covariance Matrix:");
         printMatrix(covarianceMatrix);
@@ -380,11 +380,11 @@ public class Main {
         for (int i = 0; i < arrayMatrixAll.length; i++) {
             matrixAll[i] = arrayMatrixAll[i].split(" ");
         }
-        String[][] StringMatrixAllVertical = transposeMatrix(matrixAll);
+        String[][] StringMatrixAllVertical = transposeStringMatrix(matrixAll);
         return convertMatrixStringToDouble(StringMatrixAllVertical);
     }
 
-    public static String[][] transposeMatrix(String[][] matrix) {
+    public static String[][] transposeStringMatrix(String[][] matrix) {
         String[][] matrixTransposed = new String[matrix[0].length][matrix.length];
 
         for (int i = 0; i < matrix[0].length; i++) {
@@ -922,14 +922,6 @@ public class Main {
         System.out.println();
     }
 
-
-    public static void printArray(double[] array) {
-        for (double value : array){
-            System.out.printf("%8.2f", value);
-        }
-        System.out.println();
-    }
-
     public static void saveMatrixToCSV(double[][] matrix, String filePath) throws IOException {
         FileWriter writer = new FileWriter(filePath);
         for (double[] row : matrix) {
@@ -946,6 +938,7 @@ public class Main {
         for (double value : vector) {
             System.out.printf("%8.3f ", value);
         }
+        System.out.println();
     }
 
     /// Checks if two matrices have the same dimensions.

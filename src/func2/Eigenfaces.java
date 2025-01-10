@@ -4,12 +4,13 @@ import org.apache.commons.math3.linear.EigenDecomposition;
 import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 
 public class Eigenfaces {
     public static void main(String[] args) throws FileNotFoundException {
         // Example, replace with a method to bring in the array of already defined images
-        double[][] images = MainFunc2.allMatrixToVector(); // Image
+        double[][] images = MainFunc2.directoryToMatrixOfFiles(new File("examples\\exemploMatrizesImagensCSVFuncionalidades2e3")); // Image
 
         // Define the number of eigenfaces to use
         int numImages = images[0].length; // Number of images (columns)

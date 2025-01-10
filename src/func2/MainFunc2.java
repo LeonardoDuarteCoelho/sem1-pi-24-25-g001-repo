@@ -1,24 +1,144 @@
 package func2;
 
 import func1.Main;
+import mathOps.MathOps;
+import org.apache.commons.math3.linear.EigenDecomposition;
+import org.apache.commons.math3.linear.MatrixUtils;
+import org.apache.commons.math3.linear.RealMatrix;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 
 public class MainFunc2 {
-    public static void main(String[] args) throws FileNotFoundException {
-        double[][] matrixFinal = allMatrixToVector();
+    public static void main(String[] vars) throws FileNotFoundException {
+        File imageBankDirectory= new File("exemploMatrizesImagensCSVFuncionalidades2e3");
+        double[][] matrixAllImages=directoryToMatrixOfFiles(new File("examples/exemploMatrizesImagensCSVFuncionalidades2e3"));
+        //VERIFICADO ATÈ AQUI
+        double[] vetorµ = vetorµCalculator(matrixAllImages);
+        MathOps.printVector(vetorµ);
+
+        double[][] matrixA = diffenceBetweenImageWheight(matrixAllImages,vetorµ);
+        double[][] matrixATA = matrixATAMultiplier(matrixA);
+        double[][] matrixCovariancias = covarianceCalculator(matrixATA);
+
+        double[] eigenvalues = eigenValueCalculator(matrixATA);
+        double[][] eigenvectors = eigenVectorsCalculator(matrixATA,matrixA);
+        double[][] eigenFaces = eigenVectorsNormalizator(eigenvectors);
+//        double[][] eigenFaces = eigenFacesCalculator(eigenvectors,eigenVectorsNorm);
+
+        int numberEigenfaces = 0;
+        //Para cada imagem:
+        double[] pesosW=null;
+        //Dar print à imagem em csv e png
    }
 
-    public static double[][] allMatrixToVector() throws FileNotFoundException {
-        File[] files = new File("examples\\exemploMatrizesImagensCSVFuncionalidades2e3").listFiles();
-        File[] filesCSV= CSVFileDetector(files);
-        StringBuilder matrixAllMatrixFiles = new StringBuilder();
-        for (File file : filesCSV) {
-            String arrayMatrix = arrayMatrix(file.getAbsolutePath());
-            matrixAllMatrixFiles.append(arrayMatrix).append("\n");
+    private static double[][] eigenFacesCalculator(double[][] eigenvectors, double[] eigenVectorsNorm) {
+        double[][] eigenFaces = new double[eigenvectors.length][eigenvectors[0].length];
+        for (int i = 0; i < eigenvectors.length; i++) {
+            for (int j = 0; j < eigenvectors[0].length; j++) {
+                eigenFaces[i][j] = (eigenvectors[i][j]/eigenVectorsNorm[i]);
+            }
         }
-        String[] arrayMatrixAll = matrixAllMatrixFiles.toString().split("\n");
+        return eigenFaces;
+    }
+
+    private static double[][] eigenVectorsNormalizator(double[][] eigenvectors) {
+        int numVectors = eigenvectors.length;      // Número de vetores
+        int vectorLength = eigenvectors[0].length; // Dimensão de cada vetor
+
+        // Matriz para armazenar os vetores normalizados
+        double[][] normalizedEigenvectors = new double[numVectors][vectorLength];
+
+        for (int i = 0; i < numVectors; i++) {
+            // Calcula a norma do vetor
+            double squaredSum = 0;
+            for (int j = 0; j < vectorLength; j++) {
+                squaredSum += Math.pow(eigenvectors[i][j], 2);
+            }
+            double norm = Math.sqrt(squaredSum);
+
+            // Normaliza o vetor
+            for (int j = 0; j < vectorLength; j++) {
+                normalizedEigenvectors[i][j] = eigenvectors[i][j] / norm;
+            }
+        }
+        return normalizedEigenvectors;
+    }
+
+
+    private static double[][] matrixATAMultiplier(double[][] matrixA) {
+        double[][] matrixAT= Main.transposeMatrix(matrixA);
+        double[][] matrixMultiplied = Main.multiplyMatrices(matrixAT,matrixA);
+        return matrixMultiplied;
+    }
+
+    private static double[][] eigenVectorsCalculator(double[][] matrixMultipliedATA, double[][] matrixA) {
+        RealMatrix realMatrixATA = MatrixUtils.createRealMatrix(matrixMultipliedATA);
+        EigenDecomposition eigenDecompositionATA = new EigenDecomposition(realMatrixATA);
+        double[][] eigenVectorATA = eigenDecompositionATA.getV().getData();
+
+        double[][] smallCovarianceVector = Main.multiplyMatrices(matrixA, eigenVectorATA);
+        return smallCovarianceVector;
+    }
+
+    private static double[] eigenValueCalculator(double[][] matrixMultipliedATA) {
+        RealMatrix realMatrix = MatrixUtils.createRealMatrix(matrixMultipliedATA);
+        EigenDecomposition eigenDecomposition = new EigenDecomposition(realMatrix);
+        return eigenDecomposition.getRealEigenvalues();
+    }
+
+    private static double[][] covarianceCalculator(double[][] matrixMultiplied) {
+
+        double[][] matrixCovariance = new double[matrixMultiplied.length][matrixMultiplied[0].length];
+
+        for (int i = 0; i < matrixMultiplied.length; i++) {
+            for (int j = 0; j < matrixMultiplied[0].length; j++) {
+                matrixCovariance[i][j] = matrixMultiplied[i][j]/ matrixMultiplied.length;
+            }
+            matrixCovariance[i]=valuesRounder(matrixCovariance[i]);
+        }
+        return matrixCovariance;
+    }
+
+    private static double[][] diffenceBetweenImageWheight(double[][] matrixAllImages, double[] vetorµ) {
+        double[][] matrixDifference = new double[matrixAllImages.length][matrixAllImages[0].length];
+        for (int i = 0; i < matrixAllImages.length; i++) {
+            for (int j = 0; j < matrixAllImages[0].length; j++) { //Irá percorrer Pixeis Iguais das Imagens todas
+                matrixDifference[i][j] = matrixAllImages[i][j]-vetorµ[i];
+            }
+            matrixDifference[i]=valuesRounder(matrixDifference[i]);
+        }
+        return matrixDifference;
+    }
+
+    private static double[] vetorµCalculator(double[][] matrixAllImages) {
+        double[] vetorµAllImages = new double[matrixAllImages.length];
+        int numberOfPixelsTotal=matrixAllImages.length;
+        int numberOfImages = matrixAllImages[0].length;
+        for (int i = 0; i < numberOfPixelsTotal; i++) {
+            vetorµAllImages[i]=0.0;
+            for (int j = 0; j < numberOfImages; j++) {
+                vetorµAllImages[i] += matrixAllImages[i][j]/numberOfImages; //Irá escrever diretamente o valor de 1/N * Pixel
+            }
+        }
+        return valuesRounder(vetorµAllImages);
+    }
+
+    private static double[] valuesRounder(double[] vectorToRound) {
+        for (int i = 0; i < vectorToRound.length; i++) {
+            vectorToRound[i]=(double) Math.round(vectorToRound[i] * 100) /100; //Arredonda para 0.00
+        }
+        return vectorToRound;
+    }
+
+    public static double[][] directoryToMatrixOfFiles(File directoryBankImages) throws FileNotFoundException {
+        File[] files = directoryBankImages.listFiles();
+        File[] filesCSV= fileDetectorType(files,".csv");
+        StringBuilder matrixAllImages = new StringBuilder();
+        for (File file : filesCSV) {
+            String arrayMatrix = fileToStringArray(file.getAbsolutePath());
+            matrixAllImages.append(arrayMatrix).append("\n");        }
+        String[] arrayMatrixAll = matrixAllImages.toString().split("\n");
         String[][] matrixAll = new String[arrayMatrixAll.length][];
         for (int i = 0; i < arrayMatrixAll.length; i++) {
             matrixAll[i] = arrayMatrixAll[i].split(" ");
@@ -47,14 +167,14 @@ public class MainFunc2 {
         return matrixFinal;
     }
 
-    public static File[] CSVFileDetector(File[] files) {
-        StringBuilder csvFiles = new StringBuilder();
+    public static File[] fileDetectorType(File[] files, String type) { //VERIFICADO E A FUNCIONAR
+        StringBuilder wantedFiles = new StringBuilder();
         for (File file : files) {
-            if (file.toString().endsWith(".csv")) {
-                csvFiles.append(file).append(" ");
+            if (file.toString().endsWith(type)) {
+                wantedFiles.append(file).append(" ");
             }
         }
-        String[] csvFilesArray = csvFiles.toString().split(" ");
+        String[] csvFilesArray = wantedFiles.toString().split(" ");
         File[] csvFilesArrayFile = new File[csvFilesArray.length];
         for (int i = 0; i < csvFilesArray.length; i++) {
             csvFilesArrayFile[i] = new File(csvFilesArray[i]);
@@ -62,7 +182,7 @@ public class MainFunc2 {
         return csvFilesArrayFile;
     }
 
-    public static String arrayMatrix(String absolutePath) throws FileNotFoundException {
+    public static String fileToStringArray(String absolutePath) throws FileNotFoundException {
         String matrixCSV = Main.csvFileReader(new File(absolutePath));
         String[] matrixCSVArray = matrixCSV.split("\n");
         StringBuilder arrayMatrix = new StringBuilder();

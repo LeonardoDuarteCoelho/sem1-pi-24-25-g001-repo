@@ -141,8 +141,9 @@
         /// Print into the console a vector
         public static void printVector (double[] vector) {
             for (double value : vector) {
-                System.out.printf("%8.3f ", value);
+                System.out.printf("%8.2f ", value);
             }
+            System.out.println();
         }
 
         /// Perform the norm calculation of a vector

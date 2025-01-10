@@ -382,7 +382,7 @@ public class Main {
     }
 
     private static void saveMatrixToCSV(double[][] matrix) throws IOException {
-        FileWriter writer = new FileWriter("src\\Output\\rebuiltMatrix.csv");
+        FileWriter writer = new FileWriter("src/Output/rebuiltMatrix.csv");
         for (double[] row : matrix) {
             for (int j = 0; j < row.length; j++) {
                 writer.append(String.valueOf(Math.round(row[j]*100)/100.0));
