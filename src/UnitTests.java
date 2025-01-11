@@ -155,9 +155,9 @@ public class UnitTests {
 
     /// Unit test of `calculateMAE()`
     public static boolean testCalculateMAE() {
-        int[][] originalMatrix = {
-                {1, 2},
-                {3, 4}
+        double[][] originalMatrix = {
+                {1.0, 2.0},
+                {3.0, 4.0}
         };
         double[][] rebuiltMatrix = {
                 {1.1, 1.9},

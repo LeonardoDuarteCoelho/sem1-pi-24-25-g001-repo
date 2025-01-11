@@ -64,7 +64,7 @@ public class Main {
                 return String.valueOf(read.nextInt());
             }
             case "-i" -> {
-                System.out.print("The filepath of the .png file that contains the matrix/image: ");
+                System.out.print("The filepath of the file that contains the matrix/image: ");
                 return read.next();
             }
             case "-d" -> {
@@ -129,7 +129,7 @@ public class Main {
 
         numberVectors= verifyNumberVectors(numberVectors,rawMainMatrix);
         double[][] rebuiltMatrix = performSpectralDecomposition(rawMainMatrix, numberVectors);
-        outputFunction1(numberVectors, eigenvaluesArray, eigenvectorsArray, rawMainMatrix, rebuiltMatrix);
+        outputFunction1(numberVectors, eigenvaluesArray, eigenvectorsArray, mainMatrix, rebuiltMatrix);
     }
 
     public static int verifyNumberVectors(int numberVectors, int[][] rawMainMatrix) {
@@ -254,7 +254,7 @@ public class Main {
             int numberOfValues,
             double[][] eigenvaluesArray,
             double[][] eigenvectorsArray,
-            int[][] rawMainMatrix,
+            double[][] mainMatrix,
             double[][] rebuiltMatrix) throws IOException {
 
 
@@ -270,7 +270,7 @@ public class Main {
         System.out.println("\nCorresponding Eigenvectors:");
         printMatrix(selectEigenvectorsMatrix(eigenvectorsArray, numberOfValues));
 
-        double EAM = calculateMAE(rawMainMatrix, rebuiltMatrix);
+        double EAM = calculateMAE(mainMatrix, rebuiltMatrix);
         System.out.printf("Mean Absolute Error (MAE): %.2f%n", EAM);
 
         System.out.println("\nReconstructed Matrix:");
@@ -301,11 +301,13 @@ public class Main {
         double[][] weights = weightCalculator(eigenfaces,matrixA);
         // Reconstruction of All Images
         double[][] reconstructedImage = imageReconstructer(vetorµ,eigenfaces,weights);
+        // Calculate the MAE
+        double mae = calculateMAE(matrixAllImages, reconstructedImage);
 
-        outputFunction2(vetorµ, matrixCovariance, weights, k,matrixA,eigenfaces,reconstructedImage);
+        outputFunction2(vetorµ, matrixCovariance, weights, k,matrixA,eigenfaces,reconstructedImage, mae);
     }
 
-    public static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[][] projectedWeights, int numberEigenfaces, double[][]centeredImages, double[][]eigenfaces, double[][] reconstructedImage) throws IOException {
+    public static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[][] projectedWeights, int numberEigenfaces, double[][] centeredImages, double[][] eigenfaces, double[][] reconstructedImage, double mae) throws IOException {
         System.out.println("µ Vector:");
         printVector(meanFace);
         System.out.println();
@@ -320,6 +322,8 @@ public class Main {
             System.out.printf("  Image %d:\n", i+1);
             printMatrix(projectedWeights);
         }
+
+        System.out.printf("Mean Absolute Error (MAE): %.2f%n\n", mae);
 
         for (int i=0;i<reconstructedImage[0].length;i++) {
             int[][] tempReconstructedImage= convertArrayToMatrix(reconstructedImage, i);
@@ -553,9 +557,6 @@ public class Main {
 
         // 3) Process target image:
         double[] targetImage = validateTargetImage(targetImagePath,meanFace);
-        if (targetImage == null){
-            return;
-        }
         double[] targetCentered = centerImage(targetImage, meanFace);
         double[] targetWeights = projectImage(targetCentered, selectedEigenfaces);
 
@@ -911,10 +912,11 @@ public class Main {
         return false;
     }
 
-    public static double calculateMAE(int[][] originalMatrix, double[][] rebuiltMatrix) {
-        double errorMetric = 0;
+    public static double calculateMAE(double[][] originalMatrix, double[][] rebuiltMatrix) {
         int rows = originalMatrix.length;
         int columns = originalMatrix[0].length;
+
+        double errorMetric = 0.0;
 
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < columns; j++) {
