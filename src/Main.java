@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.util.Random;
 import java.util.Scanner;
@@ -21,8 +22,8 @@ public class Main {
         int function = Integer.parseInt(grabInput(args, "-f"));
         int numberVectors = Integer.parseInt(grabInput(args, "-k"));
         String directoryPathBankImages = "";
-        String filePathCSVImage="";
-        if (function != 2) {
+        String filePathCSVImage = "";
+        if (function != 2 && function != 4) {
             filePathCSVImage = grabInput(args, "-i");
         }
         if (function != 1) {
@@ -86,7 +87,7 @@ public class Main {
             System.out.println("ERROR: Function can only be 1, 2, 3 or 4!");
             return false;
         }
-        if (function != 2 && !filePathCSVImage.isFile()) {
+        if (function != 2 && function != 4 && !filePathCSVImage.isFile()) {
             System.out.println("ERROR: The file path of the .csv Image doesn't exist and it's needed for the function!");
             return false;
         } else if (function != 1 && !directoryPathBankImages.isDirectory()) {
@@ -257,8 +258,6 @@ public class Main {
             double[][] mainMatrix,
             double[][] rebuiltMatrix) throws IOException {
 
-
-        System.out.println("Spectral Decomposition Results:");
         System.out.println("-----------------------------------------------");
         System.out.printf("Number of Eigenvalues Used: %d%n", numberOfValues);
 
@@ -284,7 +283,7 @@ public class Main {
         // Function pulling all imges from the file:
         double[][] matrixAllImages=directoryToMatrixOfFiles(bankOfImagesDirectory);
         // Meanface:
-        double[] vetorµ = vetorµCalculator(matrixAllImages);
+        double[] vetorµ = calculateMediumVector(matrixAllImages);
         // Matrix A (difference between the orginal image and the Meanface
         double[][] matrixA = diffenceBetweenImageMeanface(matrixAllImages,vetorµ);
         // Matrix AT * A
@@ -411,7 +410,7 @@ public class Main {
         return arrayMatrix.toString();
     }
 
-    static double[] vetorµCalculator(double[][] matrixAllImages) {
+    static double[] calculateMediumVector(double[][] matrixAllImages) {
         double[] vetorµAllImages = new double[matrixAllImages.length];
         int numberOfPixelsTotal = matrixAllImages.length;
         int numberOfImages = matrixAllImages[0].length;
@@ -535,7 +534,6 @@ public class Main {
         return matrixCovariance;
     }
 
-
     //                                       FUNCTION 3
 
     public static void function3(int numEigenfaces, File targetImagePath, File databaseDirPath) throws IOException{
@@ -549,7 +547,7 @@ public class Main {
 
         // 2) Compute mean face and eigenfaces:
         double[][] transposedDatabaseImages = transposeMatrix(databaseImages);
-        double[] meanFace = vetorµCalculator(transposedDatabaseImages);
+        double[] meanFace = calculateMediumVector(transposedDatabaseImages);
         double[][] centeredImages = diffenceBetweenImageMeanface(transposedDatabaseImages, meanFace);
         double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
         double[][] eigenfaces = eigenfacesCalculator(covarianceMatrix);
@@ -566,16 +564,7 @@ public class Main {
         // 5) Find the closest image:
         int closestIndex = findClosestImage(targetWeights, databaseWeights);
 
-        // Output
         outputFunction3(numEigenfaces,targetWeights,databaseWeights,closestIndex,imageFiles);
-    }
-
-    public static void saveClosestImageAsJPG(File closestImageFile) throws IOException {
-        int[][] grayscaleData=inputMatrix(closestImageFile);
-        String outputDir = "src/Identificacao";
-        String outputFileName = "closest_image.jpg";
-        ImageWriter imageWriter = new ImageWriter();
-        imageWriter.writeArrayAsImage(grayscaleData, outputDir, outputFileName);
     }
 
     public static File[] getImageFiles(String directoryPath) {
@@ -646,19 +635,17 @@ public class Main {
         return weights;
     }
 
-    public static double[] projectImage(double[] centeredImage, double[][] selectedEigenfaces) {
-        int numEigenfaces = selectedEigenfaces[0].length;
-        double[] projections = new double[numEigenfaces];
+    public static double[] projectImage(double[] centeredImage, double[][] eigenfaces) {
+        double[] weights = new double[eigenfaces.length];
 
-        // Project the centered image onto the eigenfaces
-        for (int j = 0; j < numEigenfaces; j++) {
-            projections[j] = 0.0; // Initialization before adding
-            for (int i = 0; i < centeredImage.length; i++) {
-                projections[j] += centeredImage[i] * selectedEigenfaces[i][j];
+        for (int i = 0; i < eigenfaces.length; i++) {
+            // Iterate only over the valid range
+            for (int j = 0; j < eigenfaces[i].length; j++) {
+                weights[i] += eigenfaces[i][j] * centeredImage[j];
             }
         }
 
-        return projections;
+        return weights;
     }
 
     public static int findClosestImage(double[] targetWeights, double[][] baseWeights) {
@@ -696,11 +683,18 @@ public class Main {
         return targetImage;
     }
 
-    public static void outputFunction3 (int numEigenfaces, double[] targetWeights,double[][] databaseWeights, int closestIndex, File[] imageFiles )throws IOException{
-        System.out.println("\nNumber of eigenfaces used: " + numEigenfaces);
-        System.out.print("Weights of the target image (Ωnova): ");
+    public static void outputFunction3 (int numEigenfaces, double[] targetWeights, double[][] databaseWeights, int closestIndex, File[] imageFiles )throws IOException, FileAlreadyExistsException {
+        System.out.println("Number of eigenfaces used: " + numEigenfaces);
+        System.out.print("\nTarget Weights: ");
         printVector(targetWeights);
         System.out.println();
+
+        System.out.println("Database Weights:");
+        for (int i = 0; i < databaseWeights.length; i++) {
+            System.out.printf("Image %d: ", i + 1);
+            printVector(databaseWeights[i]);
+        }
+
         System.out.println("\nDistances to database images:");
         for (int i = 0; i < databaseWeights.length; i++) {
             double distance = calculateEuclideanDistance(targetWeights, databaseWeights[i]);
@@ -710,53 +704,37 @@ public class Main {
 
         // Save the closest image as a JPG in the "Identificacao" directory:
         File closestImageFile = imageFiles[closestIndex];
-        File outputClosestImageFile = new File("Identificacao/closest_Image.jpg");
+        File outputClosestImageFile = new File("Identificacao/closest_image.jpg");
         Files.copy(closestImageFile.toPath(),outputClosestImageFile.toPath());
     }
 
     //                                       FUNCTION 4
 
     public static void function4(int numberVectors, File directoryPathBankImages) throws IOException {
-        final int IMG_SIZE = 64;
-        final String outputDir = "Output";
-        ImageWriter imageWriter = new ImageWriter();
+        // Step 1: Load the images from the directory into a matrix
+        double[][] matrixAllImages = directoryToMatrixOfFiles(directoryPathBankImages);
 
-        double[][] allImagesMatrix = directoryToMatrixOfFiles(directoryPathBankImages); // Image
+        // Step 2: Calculate the mean face (µ vector)
+        double[] meanFace = calculateMediumVector(matrixAllImages);
 
-        // 1) Calculate mean face:
-        double[] meanFace = vetorµCalculator(allImagesMatrix);
+        // Step 3: Compute the difference matrix A (image - mean face)
+        double[][] centeredImages = diffenceBetweenImageMeanface(matrixAllImages, meanFace);
 
-        // 2) Center images, subtracting mean face:
-        double[][] centeredImages = diffenceBetweenImageMeanface(allImagesMatrix, meanFace);
-
-        // 3) Calculate the Covariance Matrix (X^T X / N):
-        double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
-        int numberOfImages = covarianceMatrix.length;
-
-        // 4) Perform eigen decomposition on the smaller covariance matrix:
+        // Step 4: Compute the covariance matrix and eigenfaces
+        double[][] covarianceMatrix = matrixATAMultiplier(centeredImages);
         EigenDecomposition eigenDecomposition = performEigenDecomposition(covarianceMatrix);
-
-        // 5) Calculate the eigenfaces from the eigenvectors of the smaller covariance matrix:
+        double[] eigenvalues = eigenDecomposition.getRealEigenvalues();
         double[][] eigenfaces = calculateEigenfaces(centeredImages, eigenDecomposition);
 
-        // 6) Get eigenvalues:
-        double[] eigenvalues = eigenDecomposition.getRealEigenvalues();
+        // Step 5: Verify and limit eigenfaces based on the input number
+        double[][] selectedEigenfaces = eigenfacesVerifier(eigenfaces, numberVectors);
 
-        // 7) Generate images using eigenfaces:
-        for (int i = 0; i < numberOfImages; i++) {
-            // Generate a new image:
-            double[] newImage = applyImageGeneratingFormula(meanFace, eigenfaces, eigenvalues, numberVectors);
-
-            // Convert the 1D image array to a 2D grayscale array:
-            int[][] grayscaleImage = vectorToGrayscaleArray(newImage, IMG_SIZE);
-
-            // Save the image to the output directory
-            String outputFileName = "generated_image_" + (i + 1) + ".jpg";
-            imageWriter.writeArrayAsImage(grayscaleImage, outputDir, outputFileName);
-            System.out.println("Image " + (i + 1) + " successfully saved to: " + outputDir + "/" + outputFileName);
+        // Step 6: Generate and print images for each eigenface
+        for (int i = 0; i < selectedEigenfaces[0].length; i++) {
+            processEigenface(meanFace, selectedEigenfaces, eigenvalues, i);
         }
-    }
 
+    }
 
     public static EigenDecomposition performEigenDecomposition(double[][] covarianceMatrix) {
         //ERRO PODE ESTAR AQUI
@@ -804,10 +782,10 @@ public class Main {
         return smallCovarianceMatrix;
     }
     public static double[] applyImageGeneratingFormula(
-        double[] meanFace,
-        double[][] eigenfaces,
-        double[] eigenvalues,
-        int numberEigenfaces) {
+            double[] meanFace,
+            double[][] eigenfaces,
+            double[] eigenvalues,
+            int numberEigenfaces) {
         Random random = new Random();
         double[] newImage = meanFace.clone();
 
@@ -816,11 +794,54 @@ public class Main {
             double lambdaSqrt = Math.sqrt(eigenvalues[i]);
             double weight = random.nextDouble() * (2 * lambdaSqrt) - lambdaSqrt; // Random in [-sqrt(lambda), +sqrt(lambda)]
 
-            for (int j = 0; j < eigenfaces[i].length; j++) { // Fix: Use eigenfaces[i].length to prevent overflow
-                newImage[j] += weight * eigenfaces[i][j];
+            for (int j = 0; j < eigenfaces.length; j++) {
+                newImage[j] += weight * eigenfaces[j][i];
             }
         }
         return newImage;
+    }
+
+    public static double[] normalizeToGrayscale(double[] image) {
+        double min = Double.MAX_VALUE;
+        double max = Double.MIN_VALUE;
+
+        // Calculate min and max using a loop
+        for (double value : image) {
+            if (value < min) {
+                min = value;
+            }
+            if (value > max) {
+                max = value;
+            }
+        }
+
+        double[] normalized = new double[image.length];
+        for (int i = 0; i < image.length; i++) {
+            normalized[i] = (image[i] - min) / (max - min) * 255.0;
+        }
+        return normalized;
+    }
+
+    public static void processEigenface(double[] meanFace, double[][] selectedEigenfaces, double[] eigenvalues, int eigenfaceIndex) throws IOException {
+        // Initialize weights for this eigenface:
+        double[] weights = new double[selectedEigenfaces[0].length];
+
+        // Assign weight for the current eigenface based on its eigenvalue:
+        weights[eigenfaceIndex] = eigenvalues[eigenfaceIndex] / eigenvalues[0]; // Normalize relative to the largest eigenvalue.
+
+        // Generate the eigenface image using the selected eigenface and weights:
+        double[] eigenfaceImage = applyImageGeneratingFormula(meanFace, selectedEigenfaces, eigenvalues, weights.length);
+
+        // Normalize the eigenface image so that its values fall within the range [0, 255]:
+        double[] normalizedEigenfaceImage = normalizeToGrayscale(eigenfaceImage);
+
+        // Convert the normalized vector into a grayscale matrix:
+        int size = (int) Math.sqrt(normalizedEigenfaceImage.length); // Assuming square images.
+        int[][] grayscaleImage = vectorToGrayscaleArray(normalizedEigenfaceImage, size);
+
+        // Save the generated image as both JPG and CSV:
+        GrayscaleArray.arrayToJPG(grayscaleImage, "Output", "eigenface_" + (eigenfaceIndex + 1) + ".jpg");
+        saveMatrixToCSV(convertMatrixIntToDouble(grayscaleImage), "Output/eigenface_" + (eigenfaceIndex + 1) + ".csv");
     }
 
     public static int[][] vectorToGrayscaleArray(double[] vector, int size) {
@@ -829,14 +850,12 @@ public class Main {
             for (int x = 0; x < size; x++) {
                 int index = y * size + x;
                 int pixelValue = (int) Math.round(vector[index]);
-
-                // Clamp pixel values between 0 and 255
+                // Clamp pixel values between 0 and 255:
                 grayscaleArray[y][x] = Math.max(0, Math.min(255, pixelValue));
             }
         }
         return grayscaleArray;
     }
-
 
     //                                       ALGEBRAIC FUNCTIONS && PRINTER
 

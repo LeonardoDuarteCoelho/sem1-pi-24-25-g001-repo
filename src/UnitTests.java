@@ -1,4 +1,3 @@
-import func2.Eigenfaces;
 import org.apache.commons.math3.linear.EigenDecomposition;
 import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
@@ -87,7 +86,6 @@ public class UnitTests {
         double[][] result = Main.subtractMatrices(input1, input2);
         return Main.matricesAreEqual(result, expectedResult);
     }
-
 
     /// Unit test of `addMatrices()`
     public static boolean testAddMatrices() {
@@ -185,7 +183,7 @@ public class UnitTests {
                 {7.0, 8.0, 9.0}
         };
         double[] expectedResult = {2.0, 5.0, 8.0};
-        double[] result = Main.vetorµCalculator(images);
+        double[] result = Main.calculateMediumVector(images);
         return Main.vectorsAreEqual(result, expectedResult);
     }
 
@@ -231,7 +229,7 @@ public class UnitTests {
                 {6.0, 6.0, 6.0}
         };
         double[] expectedEigenvalues = {18.0, 0.0, 0.0};
-        EigenDecomposition decomposition = Eigenfaces.performEigenDecomposition(covarianceMatrix);
+        EigenDecomposition decomposition = Main.performEigenDecomposition(covarianceMatrix);
         double[] resultEigenvalues = decomposition.getRealEigenvalues();
         for (int i = 0; i < expectedEigenvalues.length; i++) { // Validate each eigenvalues.
             if (Math.abs(resultEigenvalues[i] - expectedEigenvalues[i]) > TOLERANCE) {
