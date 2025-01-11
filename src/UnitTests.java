@@ -185,7 +185,7 @@ public class UnitTests {
                 {7.0, 8.0, 9.0}
         };
         double[] expectedResult = {2.0, 5.0, 8.0};
-        double[] result = Main.calculateMeanFace(images);
+        double[] result = Main.vetorµCalculator(images);
         return Main.vectorsAreEqual(result, expectedResult);
     }
 
@@ -202,7 +202,7 @@ public class UnitTests {
                 {-1.0, 0.0, 1.0},
                 {1.0, 2.0, 3.0}
         };
-        double[][] result = Main.calculateCenteredImages(images, meanFace);
+        double[][] result = Main.diffenceBetweenImageMeanface(images, meanFace);
         return Main.matricesAreEqual(result, expectedResult);
     }
 
@@ -254,7 +254,7 @@ public class UnitTests {
             {0.577350, 0.707107},
             {0.577350, -0.707107}
         };
-        double[][] result = Main.selectTopKEigenfaces(eigenfaces, 2);
+        double[][] result = Main.eigenfacesVerifier(eigenfaces, 2);
         for (int i = 0; i < result.length; i++) {
             for (int j = 0; j < result[i].length; j++) {
                 if((result[i][j] - expectedTopEigenfaces[i][j]) > TOLERANCE) {

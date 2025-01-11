@@ -280,35 +280,32 @@ public class Main {
 
     //                                       FUNCTION 2
 
-    public static void function2(int numberEigenfaces, File bankOfImagesDirectory) throws IOException {
-        // Example, replace with a method to bring in the array of already defined images.
-        double[][] allImagesMatrix = convertAllMatrixToVector(bankOfImagesDirectory.listFiles()); // Image
+    public static void function2(int k, File bankOfImagesDirectory) throws IOException {
+        // Function pulling all imges from the file:
+        double[][] matrixAllImages=directoryToMatrixOfFiles(bankOfImagesDirectory);
+        // Meanface:
+        double[] vetorµ = vetorµCalculator(matrixAllImages);
+        // Matrix A (difference between the orginal image and the Meanface
+        double[][] matrixA = diffenceBetweenImageMeanface(matrixAllImages,vetorµ);
+        // Matrix AT * A
+        double[][] matrixATA = matrixATAMultiplier(matrixA);
+        // Matrix Covariance
+        double[][] matrixCovariance = covarianceCalculator(matrixATA);
+        // Eigenvalues
+        double[] eigenvalues = eigenValueCalculator(matrixATA);
+        // Eigenvectors
+        double[][] eigenvectors = eigenVectorsCalculator(matrixATA,matrixA);
+        // Eigenfaces after normalization
+        double[][] eigenfaces = eigenfacesVerifier(eigenfacesCalculator(eigenvectors),k);
+        // Weights of all images
+        double[][] weights = weightCalculator(eigenfaces,matrixA);
+        // Reconstruction of All Images
+        double[][] reconstructedImage = imageReconstructer(vetorµ,eigenfaces,weights);
 
-        // 1) Calculate mean face:
-        double[] meanFace = calculateMeanFace(allImagesMatrix);
-
-        // 2) Center images, subtracting mean face:
-        double[][] centeredImages = calculateCenteredImages(allImagesMatrix, meanFace);
-
-        // 3) Calculate the Covariance Matrix (X^T X / N):
-        double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
-
-        // 4) Perform eigen decomposition on the smaller covariance matrix:
-        EigenDecomposition eigenDecomposition = performEigenDecomposition(covarianceMatrix);
-
-        // 5) Calculate the eigenfaces from the eigenvectors of the smaller covariance matrix:
-        double[][] eigenfaces = calculateEigenfaces(centeredImages, eigenDecomposition);
-
-        // 6) Select the top k eigenfaces:
-        numberEigenfaces= verifyEigenNumber(eigenfaces,numberEigenfaces); // Verifies if k is valid.
-        double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numberEigenfaces);
-
-        double[][] projectedWeights = computeWeightsForDatabase(centeredImages,selectedEigenfaces);
-        outputFunction2(meanFace, covarianceMatrix, projectedWeights, numberEigenfaces,centeredImages,eigenfaces);
-
+        outputFunction2(vetorµ, matrixCovariance, weights, k,matrixA,eigenfaces,reconstructedImage);
     }
 
-    public static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[][] projectedWeights, int numberEigenfaces, double[][]centeredImages, double[][]eigenfaces) throws IOException {
+    public static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[][] projectedWeights, int numberEigenfaces, double[][]centeredImages, double[][]eigenfaces, double[][] reconstructedImage) throws IOException {
         System.out.println("µ Vector:");
         printVector(meanFace);
         System.out.println();
@@ -324,69 +321,46 @@ public class Main {
             printMatrix(projectedWeights);
         }
 
-        int[][] reconstructedMatrices = reconstructMatrices(centeredImages, eigenfaces, meanFace);
-
-        for (int i=0;i<reconstructedMatrices[0].length;i++) {
-            int[][] tempReconstructedImage= convertArrayToMatrix(reconstructedMatrices, i);
-            saveMatrixToCSV(convertMatrixIntToDouble(reconstructedMatrices), "Eigenfaces/image" + (i + 1) + ".csv");
+        for (int i=0;i<reconstructedImage[0].length;i++) {
+            int[][] tempReconstructedImage= convertArrayToMatrix(reconstructedImage, i);
+            saveMatrixToCSV(convertMatrixIntToDouble(tempReconstructedImage), "Eigenfaces/image" + (i + 1) + ".csv");
             GrayscaleArray.arrayToJPG(tempReconstructedImage,"ImagensReconstruidas","image" + (i + 1) +".png");
         }
     }
 
-    public static int[][] convertArrayToMatrix(int[][] allMatrices, int i) {
+    public static int[][] convertArrayToMatrix(double[][] allMatrices, int i) {
         // Transforms a column of the reconstructed matrices into a simple matrix that contains the reconstructed image
         int matrixSize= (int) Math.sqrt(allMatrices.length);
         int[][] finalMatrix= new int[matrixSize][matrixSize];
         int j=0;
         for (int k = 0; k < matrixSize; k++) {
             for (int l = 0; l < matrixSize; l++) {
-                finalMatrix[k][l] = allMatrices[j][i];
+                finalMatrix[k][l] = (int) Math.abs(Math.round(allMatrices[j][i]));
                 j++;
             }
         }
         return finalMatrix;
     }
 
-    public static int[][] reconstructMatrices(double[][] centeredImages, double[][] eigenfaces, double[] meanFace) {
-            int numImages = centeredImages[0].length; // Number of images (columns)
-            int numPixels = centeredImages.length;   // Number of pixels per image (rows)
 
-            int[][] reconstructedMatrices = new int[numPixels][numImages];
-
-            for (int i = 0; i < numImages; i++) { // Loop over images
-                for (int j = 0; j < numPixels; j++) { // Loop over pixels
-                    // Start with the mean face for each pixel
-                    reconstructedMatrices[j][i] = (int) meanFace[j];
-                    // Add the contributions from the eigenfaces
-                    for (int k = 0; k < eigenfaces[0].length; k++) {
-                        reconstructedMatrices[j][i] += (int) (eigenfaces[j][k] * centeredImages[k][i]);
-                    }
-                }
-            }
-
-            return reconstructedMatrices;
-        }
-
-
-    public static double[][] convertAllMatrixToVector(File[] bankOfImagesArray) throws FileNotFoundException {
-        File[] filesCSV= detectFileType(bankOfImagesArray,".csv");
-        StringBuilder matrixAllMatrixFiles = new StringBuilder();
+    public static double[][] directoryToMatrixOfFiles(File directoryBankImages) throws FileNotFoundException {
+        File[] files = directoryBankImages.listFiles();
+        File[] filesCSV= fileDetectorType(files,".csv");
+        StringBuilder matrixAllImages = new StringBuilder();
         for (File file : filesCSV) {
-            String arrayMatrix = arrayMatrix(file.getAbsolutePath());
-            matrixAllMatrixFiles.append(arrayMatrix).append("\n");
-        }
-        String[] arrayMatrixAll = matrixAllMatrixFiles.toString().split("\n");
+            String arrayMatrix = fileToStringArray(file.getAbsolutePath());
+            matrixAllImages.append(arrayMatrix).append("\n");        }
+        String[] arrayMatrixAll = matrixAllImages.toString().split("\n");
         String[][] matrixAll = new String[arrayMatrixAll.length][];
         for (int i = 0; i < arrayMatrixAll.length; i++) {
             matrixAll[i] = arrayMatrixAll[i].split(" ");
         }
-        String[][] StringMatrixAllVertical = transposeStringMatrix(matrixAll);
-        return convertMatrixStringToDouble(StringMatrixAllVertical);
+        String[][] StringMatrixAllVertical = matrixTransposer(matrixAll);
+        return stringTodouble(StringMatrixAllVertical);
     }
 
-    public static String[][] transposeStringMatrix(String[][] matrix) {
+    public static String[][] matrixTransposer(String[][] matrix) {
         String[][] matrixTransposed = new String[matrix[0].length][matrix.length];
-
         for (int i = 0; i < matrix[0].length; i++) {
             for (int j = 0; j < matrix.length; j++) {
                 matrixTransposed[i][j] = matrix[j][i];
@@ -395,7 +369,7 @@ public class Main {
         return matrixTransposed;
     }
 
-    public static double[][] convertMatrixStringToDouble(String[][] stringMatrixAllVertical) {
+    public static double[][] stringTodouble(String[][] stringMatrixAllVertical) {
         double[][] matrixFinal = new double[stringMatrixAllVertical.length][stringMatrixAllVertical[0].length];
         for (int i = 0; i < stringMatrixAllVertical.length; i++) {
             for (int j = 0; j < stringMatrixAllVertical[0].length; j++) {
@@ -405,14 +379,14 @@ public class Main {
         return matrixFinal;
     }
 
-    public static File[] detectFileType(File[] files, String type) {
-        StringBuilder csvFiles = new StringBuilder();
+    public static File[] fileDetectorType(File[] files, String type) { //VERIFICADO E A FUNCIONAR
+        StringBuilder wantedFiles = new StringBuilder();
         for (File file : files) {
             if (file.toString().endsWith(type)) {
-                csvFiles.append(file).append(" ");
+                wantedFiles.append(file).append(" ");
             }
         }
-        String[] csvFilesArray = csvFiles.toString().split(" ");
+        String[] csvFilesArray = wantedFiles.toString().split(" ");
         File[] csvFilesArrayFile = new File[csvFilesArray.length];
         for (int i = 0; i < csvFilesArray.length; i++) {
             csvFilesArrayFile[i] = new File(csvFilesArray[i]);
@@ -420,8 +394,8 @@ public class Main {
         return csvFilesArrayFile;
     }
 
-    public static String arrayMatrix(String absolutePath) throws FileNotFoundException {
-        String matrixCSV = readCSVFile(new File(absolutePath));
+    public static String fileToStringArray(String absolutePath) throws FileNotFoundException {
+        String matrixCSV = func1.Main.csvFileReader(new File(absolutePath));
         String[] matrixCSVArray = matrixCSV.split("\n");
         StringBuilder arrayMatrix = new StringBuilder();
         for (String line : matrixCSVArray) {
@@ -433,140 +407,130 @@ public class Main {
         return arrayMatrix.toString();
     }
 
-    public static double[] calculateMeanFace(double[][] matrixAllImages) {
-        int numImages = matrixAllImages[0].length;
-        int imageVetorSize = matrixAllImages.length;
-
-        double[] meanFace = new double[imageVetorSize]; // It becomes a horizontal array of the vertical values
-
-        // Media of the pixel values
-        for (int i = 0; i < imageVetorSize; i++) {
-            for (int j = 0; j < numImages; j++) {
-                meanFace[i]+=matrixAllImages[i][j]/(double) numImages;
+    static double[] vetorµCalculator(double[][] matrixAllImages) {
+        double[] vetorµAllImages = new double[matrixAllImages.length];
+        int numberOfPixelsTotal = matrixAllImages.length;
+        int numberOfImages = matrixAllImages[0].length;
+        for (int i = 0; i < numberOfPixelsTotal; i++) {
+            vetorµAllImages[i] = 0.0;
+            for (int j = 0; j < numberOfImages; j++) {
+                vetorµAllImages[i] += matrixAllImages[i][j] / numberOfImages; //Irá escrever diretamente o valor de 1/N * Pixel
             }
         }
-
-        return meanFace;
+        return vetorµAllImages;
     }
 
-    public static double[][] calculateCenteredImages(double[][] images, double[] meanFace) {
-        int numImages = images[0].length; // Number of images (columns)
-        int imageSize = images.length;    // Number of pixels per image (rows)
-
-        double[][] centeredImages = new double[imageSize][numImages];
-
-        // Subtract the mean face from each image (column-wise operation)
-        for (int i = 0; i < numImages; i++) {
-            for (int j = 0; j < imageSize; j++) {
-                centeredImages[j][i] = images[j][i] - meanFace[j];
+    public static double[][] diffenceBetweenImageMeanface(double[][] matrixAllImages, double[] vetorµ) {
+        double[][] matrixDifference = new double[matrixAllImages.length][matrixAllImages[0].length];
+        for (int i = 0; i < matrixAllImages.length; i++) {
+            for (int j = 0; j < matrixAllImages[0].length; j++) { //Irá percorrer Pixeis Iguais das Imagens todas
+                matrixDifference[i][j] = matrixAllImages[i][j]-vetorµ[i];
             }
         }
-
-        return centeredImages;
+        return matrixDifference;
     }
 
-    public static double[][] calculateSmallCovarianceMatrix(double[][] centeredImages) {
-        int numImages = centeredImages[0].length; // Number of images (columns)
-        double[][] smallCovarianceMatrix = new double[numImages][numImages];
-
-        // Calculate C' = X^T X / N
-        for (int i = 0; i < numImages; i++) {
-            for (int j = 0; j < numImages; j++) {
-                double sum = 0.0;
-                for (double[] centeredImage : centeredImages) {
-                    sum += centeredImage[i] * centeredImage[j];
-                }
-                smallCovarianceMatrix[i][j] = sum / numImages;
-            }
-        }
-
-        return smallCovarianceMatrix;
-    }
-
-    public static EigenDecomposition performEigenDecomposition(double[][] covarianceMatrix) {
-        //ERRO PODE ESTAR AQUI
-        RealMatrix realCovarianceMatrix = MatrixUtils.createRealMatrix(covarianceMatrix);
-        return new EigenDecomposition(realCovarianceMatrix); // HÁ VALORES DENTRO DA VARIÁVEL QUE SÃO ZERO (FAZER DEBUG)
-    }
-
-    public static double[][] calculateEigenfaces(double[][] centeredImages, EigenDecomposition eigenDecomposition) {
-        double[] eigenvalues = eigenDecomposition.getRealEigenvalues();
-        RealMatrix eigenvectors = eigenDecomposition.getV();
-
-        int numImages = centeredImages[0].length;
-        int numPixels = centeredImages.length;
-
-        double[][] eigenfaces = new double[numPixels][numImages];
-        //ERRO VAI SE REFLETIR AQUI, VALORES ZERO NO EIGENFACES (QUANDO RETORNADO)
-        for (int i = 0; i < numImages; i++) {
-            double eigenvalue = eigenvalues[i];
-            if (eigenvalue > 0) {
-                double normalizationFactor = Math.sqrt(eigenvalue);
-                for (int j = 0; j < numPixels; j++) {
-                    eigenfaces[j][i] = (centeredImages[j][i] / (float) normalizationFactor);
-                }
-            }
-        }
-
-        return eigenfaces;
-    }
-
-    public static double[][] selectTopKEigenfaces(double[][] eigenfaces, int k) {
-        // Storing the selected eigenfaces
-        double[][] selectedEigenfaces = new double[eigenfaces.length][k];
-
-        // copies the first k eigenfaces
-        for (int i = 0; i < eigenfaces.length; i++) {
-            for (int j = 0; j < k; j++) {
-                selectedEigenfaces[i][j] = eigenfaces[i][j];
-            }
-        }
-
-        // normalize every eigenface (columns)
-        for (int i = 0; i < selectedEigenfaces[0].length; i++) { // goes through every eigenface
-            double norm = 0.0;
-
-            // calculates the normalization of the vector
-            for (double[] selectedEigenface : selectedEigenfaces) {
-                norm += selectedEigenface[i] * selectedEigenface[i];
-            }
-            norm = Math.sqrt(norm);
-
-            // divides every element for the norm, if it isn't 0
-            if (norm != 0) {
-                for (int j = 0; j < selectedEigenfaces.length; j++) {
-                    selectedEigenfaces[j][i] /= norm;
-                }
-            }
-        }
-
-        return selectedEigenfaces;
-    }
-
-
-    public static int verifyEigenNumber(double[][] eigenfaces, int numberEigenfaces) {
+    public static double[][] eigenfacesVerifier(double[][] eigenfaces, int numberEigenfaces) {
         int numTotalEigenfaces = eigenfaces[0].length;
 
         if (numberEigenfaces == -1 || numberEigenfaces > numTotalEigenfaces) {
             numberEigenfaces = numTotalEigenfaces;
         }
-        return numberEigenfaces;
+
+        double[][] eigenfacesVerified= new double[eigenfaces.length][numberEigenfaces];
+        for (int i = 0; i < eigenfacesVerified.length; i++) {
+            for (int j = 0; j < eigenfacesVerified[0].length; j++) {
+                eigenfacesVerified[i][j]=eigenfaces[i][j];
+            }
+        }
+        return eigenfacesVerified;
     }
 
-    public static double[] projectImage(double[] centeredImage, double[][] selectedEigenfaces) {
-        int numEigenfaces = selectedEigenfaces[0].length;
-        double[] projections = new double[numEigenfaces];
+    public static double[][] imageReconstructer(double[] vetorµ, double[][] eigenFaces, double[][] wheights) {
+        double[][] imageReconstructed = new double[vetorµ.length][wheights[0].length];
 
-        // Project the centered image onto the eigenfaces
-        for (int j = 0; j < numEigenfaces; j++) {
-            projections[j] = 0.0; // Initialization before adding
-            for (int i = 0; i < centeredImage.length; i++) {
-                projections[j] += centeredImage[i] * selectedEigenfaces[i][j];
+        for (int currentImage = 0; currentImage < wheights[0].length; currentImage++) {
+            for (int currentPixel = 0; currentPixel < vetorµ.length; currentPixel++) {
+                imageReconstructed[currentPixel][currentImage] = vetorµ[currentPixel];
+                for (int k = 0; k < wheights.length; k++) {
+                    // Adicione a contribuição das Eigenfaces
+                    imageReconstructed[currentPixel][currentImage] += eigenFaces[currentPixel][k] * wheights[k][currentImage];
+                }
             }
         }
 
-        return projections;
+        return imageReconstructed;
     }
+
+    public static double[][] weightCalculator(double[][] u, double[][] a) {
+        double[][] wheights = new double[u[0].length][u[0].length];
+
+        for (int i = 0; i < u[0].length; i++) {
+            for (int j = 0; j < u[0].length; j++) {
+                for (int k = 0; k < u.length; k++) {
+                    wheights[j][i]+=u[k][j]*a[k][i];
+                }
+            }
+        }
+        return wheights;
+    }
+
+    public static double[][] eigenfacesCalculator(double[][] eigenvectors) {
+        int numberPixels = eigenvectors.length;    //rows
+        int numberImages = eigenvectors[0].length; //columns
+
+        // Matriz para armazenar os vetores normalizados
+        double[][] normalizedEigenvectors = new double[numberPixels][numberImages];
+
+        for (int i = 0; i < numberImages; i++) {
+            // Calcula a norma do vetor
+            double squaredSum = 0;
+            for (int j = 0; j < numberPixels; j++) {
+                squaredSum += Math.pow(eigenvectors[j][i], 2);
+            }
+            double norm = Math.sqrt(squaredSum);
+
+            // Normaliza o vetor
+            for (int j = 0; j < numberPixels; j++) {
+                normalizedEigenvectors[j][i] = eigenvectors[j][i] / norm;
+            }
+        }
+        return normalizedEigenvectors;
+    }
+
+
+    public static double[][] matrixATAMultiplier(double[][] matrixA) {
+        double[][] matrixAT= func1.Main.transposeMatrix(matrixA);
+        double[][] matrixMultiplied = func1.Main.multiplyMatrices(matrixAT,matrixA);
+        return matrixMultiplied;
+    }
+
+    public static double[][] eigenVectorsCalculator(double[][] matrixMultipliedATA, double[][] matrixA) {
+        RealMatrix realMatrixATA = MatrixUtils.createRealMatrix(matrixMultipliedATA);
+        EigenDecomposition eigenDecompositionATA = new EigenDecomposition(realMatrixATA);
+        double[][] eigenVectorATA = eigenDecompositionATA.getV().getData();
+
+        return func1.Main.multiplyMatrices(matrixA, eigenVectorATA);
+    }
+
+    public static double[] eigenValueCalculator(double[][] matrixMultipliedATA) {
+        RealMatrix realMatrix = MatrixUtils.createRealMatrix(matrixMultipliedATA);
+        EigenDecomposition eigenDecomposition = new EigenDecomposition(realMatrix);
+        return eigenDecomposition.getRealEigenvalues();
+    }
+
+    public static double[][] covarianceCalculator(double[][] matrixMultiplied) {
+
+        double[][] matrixCovariance = new double[matrixMultiplied.length][matrixMultiplied[0].length];
+
+        for (int i = 0; i < matrixMultiplied.length; i++) {
+            for (int j = 0; j < matrixMultiplied[0].length; j++) {
+                matrixCovariance[i][j] = matrixMultiplied[i][j]/ matrixMultiplied.length;
+            }
+        }
+        return matrixCovariance;
+    }
+
 
     //                                       FUNCTION 3
 
@@ -581,12 +545,11 @@ public class Main {
 
         // 2) Compute mean face and eigenfaces:
         double[][] transposedDatabaseImages = transposeMatrix(databaseImages);
-        double[] meanFace = calculateMeanFace(transposedDatabaseImages);
-        double[][] centeredImages = calculateCenteredImages(transposedDatabaseImages, meanFace);
+        double[] meanFace = vetorµCalculator(transposedDatabaseImages);
+        double[][] centeredImages = diffenceBetweenImageMeanface(transposedDatabaseImages, meanFace);
         double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
-        double[][] eigenfaces = calculateEigenfaces(centeredImages, performEigenDecomposition(covarianceMatrix));
-        numEigenfaces= verifyEigenNumber(eigenfaces,numEigenfaces);
-        double[][] selectedEigenfaces = selectTopKEigenfaces(eigenfaces, numEigenfaces);
+        double[][] eigenfaces = eigenfacesCalculator(covarianceMatrix);
+        double[][] selectedEigenfaces = eigenfacesVerifier(eigenfaces, numEigenfaces);
 
         // 3) Process target image:
         double[] targetImage = validateTargetImage(targetImagePath,meanFace);
@@ -682,6 +645,21 @@ public class Main {
         return weights;
     }
 
+    public static double[] projectImage(double[] centeredImage, double[][] selectedEigenfaces) {
+        int numEigenfaces = selectedEigenfaces[0].length;
+        double[] projections = new double[numEigenfaces];
+
+        // Project the centered image onto the eigenfaces
+        for (int j = 0; j < numEigenfaces; j++) {
+            projections[j] = 0.0; // Initialization before adding
+            for (int i = 0; i < centeredImage.length; i++) {
+                projections[j] += centeredImage[i] * selectedEigenfaces[i][j];
+            }
+        }
+
+        return projections;
+    }
+
     public static int findClosestImage(double[] targetWeights, double[][] baseWeights) {
         int closestIndex = 0;
         double minDistance = calculateEuclideanDistance(targetWeights, baseWeights[0]);
@@ -742,13 +720,13 @@ public class Main {
         final String outputDir = "Output";
         ImageWriter imageWriter = new ImageWriter();
 
-        double[][] allImagesMatrix = convertAllMatrixToVector(directoryPathBankImages.listFiles()); // Image
+        double[][] allImagesMatrix = directoryToMatrixOfFiles(directoryPathBankImages); // Image
 
         // 1) Calculate mean face:
-        double[] meanFace = calculateMeanFace(allImagesMatrix);
+        double[] meanFace = vetorµCalculator(allImagesMatrix);
 
         // 2) Center images, subtracting mean face:
-        double[][] centeredImages = calculateCenteredImages(allImagesMatrix, meanFace);
+        double[][] centeredImages = diffenceBetweenImageMeanface(allImagesMatrix, meanFace);
 
         // 3) Calculate the Covariance Matrix (X^T X / N):
         double[][] covarianceMatrix = calculateSmallCovarianceMatrix(centeredImages);
@@ -778,6 +756,52 @@ public class Main {
         }
     }
 
+
+    public static EigenDecomposition performEigenDecomposition(double[][] covarianceMatrix) {
+        //ERRO PODE ESTAR AQUI
+        RealMatrix realCovarianceMatrix = MatrixUtils.createRealMatrix(covarianceMatrix);
+        return new EigenDecomposition(realCovarianceMatrix); // HÁ VALORES DENTRO DA VARIÁVEL QUE SÃO ZERO (FAZER DEBUG)
+    }
+
+    public static double[][] calculateEigenfaces(double[][] centeredImages, EigenDecomposition eigenDecomposition) {
+        double[] eigenvalues = eigenDecomposition.getRealEigenvalues();
+        RealMatrix eigenvectors = eigenDecomposition.getV();
+
+        int numImages = centeredImages[0].length;
+        int numPixels = centeredImages.length;
+
+        double[][] eigenfaces = new double[numPixels][numImages];
+        //ERRO VAI SE REFLETIR AQUI, VALORES ZERO NO EIGENFACES (QUANDO RETORNADO)
+        for (int i = 0; i < numImages; i++) {
+            double eigenvalue = eigenvalues[i];
+            if (eigenvalue > 0) {
+                double normalizationFactor = Math.sqrt(eigenvalue);
+                for (int j = 0; j < numPixels; j++) {
+                    eigenfaces[j][i] = (centeredImages[j][i] / (float) normalizationFactor);
+                }
+            }
+        }
+
+        return eigenfaces;
+    }
+
+    public static double[][] calculateSmallCovarianceMatrix(double[][] centeredImages) {
+        int numImages = centeredImages[0].length; // Number of images (columns)
+        double[][] smallCovarianceMatrix = new double[numImages][numImages];
+
+        // Calculate C' = X^T X / N
+        for (int i = 0; i < numImages; i++) {
+            for (int j = 0; j < numImages; j++) {
+                double sum = 0.0;
+                for (double[] centeredImage : centeredImages) {
+                    sum += centeredImage[i] * centeredImage[j];
+                }
+                smallCovarianceMatrix[i][j] = sum / numImages;
+            }
+        }
+
+        return smallCovarianceMatrix;
+    }
     public static double[] applyImageGeneratingFormula(
         double[] meanFace,
         double[][] eigenfaces,
@@ -936,7 +960,7 @@ public class Main {
 
     public static void printVector (double[] vector) {
         for (double value : vector) {
-            System.out.printf("%8.3f ", value);
+            System.out.printf("%8.2f ", Math.round(value*100)/100.0);
         }
         System.out.println();
     }
