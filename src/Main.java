@@ -10,6 +10,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -134,7 +135,7 @@ public class Main {
     }
 
     public static int verifyNumberVectors(int numberVectors, int[][] rawMainMatrix) {
-        if (numberVectors == -1||numberVectors>rawMainMatrix[0].length)
+        if (numberVectors == -1 || numberVectors > rawMainMatrix[0].length)
             numberVectors=rawMainMatrix[0].length;
         return numberVectors;
     }
@@ -283,9 +284,9 @@ public class Main {
         // Function pulling all imges from the file:
         double[][] matrixAllImages=directoryToMatrixOfFiles(bankOfImagesDirectory);
         // Meanface:
-        double[] vetorµ = calculateMediumVector(matrixAllImages);
+        double[] mediumVector = calculateMediumVector(matrixAllImages);
         // Matrix A (difference between the orginal image and the Meanface
-        double[][] matrixA = diffenceBetweenImageMeanface(matrixAllImages,vetorµ);
+        double[][] matrixA = diffenceBetweenImageMeanface(matrixAllImages,mediumVector);
         // Matrix AT * A
         double[][] matrixATA = matrixATAMultiplier(matrixA);
         // Matrix Covariance
@@ -299,11 +300,11 @@ public class Main {
         // Weights of all images
         double[][] weights = weightCalculator(eigenfaces,matrixA);
         // Reconstruction of All Images
-        double[][] reconstructedImage = imageReconstructer(vetorµ,eigenfaces,weights);
+        double[][] reconstructedImage = imageReconstructer(mediumVector,eigenfaces,weights);
         // Calculate the MAE
         double mae = calculateMAE(matrixAllImages, reconstructedImage);
 
-        outputFunction2(vetorµ, matrixCovariance, weights, k,matrixA,eigenfaces,reconstructedImage, mae);
+        outputFunction2(mediumVector, matrixCovariance, weights, k,matrixA,eigenfaces,reconstructedImage, mae);
     }
 
     public static void outputFunction2(double[] meanFace, double[][] covarianceMatrix, double[][] projectedWeights, int numberEigenfaces, double[][] centeredImages, double[][] eigenfaces, double[][] reconstructedImage, double mae) throws IOException {
@@ -705,7 +706,7 @@ public class Main {
         // Save the closest image as a JPG in the "Identificacao" directory:
         File closestImageFile = imageFiles[closestIndex];
         File outputClosestImageFile = new File("Identificacao/closest_image.jpg");
-        Files.copy(closestImageFile.toPath(),outputClosestImageFile.toPath());
+        Files.copy(closestImageFile.toPath(), outputClosestImageFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
     }
 
     //                                       FUNCTION 4
@@ -729,17 +730,73 @@ public class Main {
         // Step 5: Verify and limit eigenfaces based on the input number
         double[][] selectedEigenfaces = eigenfacesVerifier(eigenfaces, numberVectors);
 
+        saveEigenfacesToCSV(meanFace, selectedEigenfaces, eigenvalues, "EigenfacesCSV");
+
         // Step 6: Generate and print images for each eigenface
         for (int i = 0; i < selectedEigenfaces[0].length; i++) {
             processEigenface(meanFace, selectedEigenfaces, eigenvalues, i);
         }
 
+        // Step 7: Generate and print the CSV files for all the new generated normalized eigenfaces
+        saveNormalizedEigenfacesToCSV(meanFace, selectedEigenfaces, eigenvalues, "NormalizedEigenfacesCSV");
+    }
+
+    public static void saveEigenfacesToCSV(double[] meanFace, double[][] selectedEigenfaces, double[] eigenvalues, String outputDirectory) throws IOException {
+        for (int i = 0; i < selectedEigenfaces[0].length; i++) {
+            // Initialize weights for this eigenface
+            double[] weights = new double[selectedEigenfaces[0].length];
+
+            // Assign weight for the current eigenface based on its eigenvalue
+            weights[i] = eigenvalues[i] / eigenvalues[0]; // Normalize relative to the largest eigenvalue
+
+            // Generate the eigenface image using the selected eigenface and weights
+            double[] EigenfaceImage = applyImageGeneratingFormula(meanFace, selectedEigenfaces, eigenvalues, weights.length);
+
+            // Convert the eigenface image into a 2D matrix (grayscaleMatrix) for saving as CSV
+            int size = (int) Math.sqrt(EigenfaceImage.length);
+            double[][] grayscaleMatrix = new double[size][size];
+            for (int y = 0; y < size; y++) {
+                for (int x = 0; x < size; x++) {
+                    grayscaleMatrix[y][x] = EigenfaceImage[y * size + x];
+                }
+            }
+
+            // Save the raw matrix to a CSV file
+            saveMatrixToCSV(grayscaleMatrix, outputDirectory + "/eigenfaceCSV_" + (i + 1) + ".csv");
+        }
+    }
+
+    public static void saveNormalizedEigenfacesToCSV(double[] meanFace, double[][] selectedEigenfaces, double[] eigenvalues, String outputDirectory) throws IOException {
+        for (int i = 0; i < selectedEigenfaces[0].length; i++) {
+            // Initialize weights for this eigenface:
+            double[] weights = new double[selectedEigenfaces[0].length];
+
+            // Assign weight for the current eigenface based on its eigenvalue:
+            weights[i] = eigenvalues[i] / eigenvalues[0]; // Normalize relative to the largest eigenvalue.
+
+            // Generate the eigenface image using the selected eigenface and weights:
+            double[] eigenfaceImage = applyImageGeneratingFormula(meanFace, selectedEigenfaces, eigenvalues, weights.length);
+
+            // Normalize the eigenface image so that its values fall within the range [0, 255]:
+            double[] normalizedEigenfaceImage = normalizeToGrayscale(eigenfaceImage);
+
+            // Convert the normalized vector into a 2D matrix (grayscaleMatrix) for saving as CSV:
+            int size = (int) Math.sqrt(normalizedEigenfaceImage.length);
+            double[][] grayscaleMatrix = new double[size][size];
+            for (int y = 0; y < size; y++) {
+                for (int x = 0; x < size; x++) {
+                    grayscaleMatrix[y][x] = normalizedEigenfaceImage[y * size + x];
+                }
+            }
+
+            // Save the matrix to a CSV file:
+            saveMatrixToCSV(grayscaleMatrix, outputDirectory + "/eigenfaceCSV_" + (i + 1) + "_transformada.csv");
+        }
     }
 
     public static EigenDecomposition performEigenDecomposition(double[][] covarianceMatrix) {
-        //ERRO PODE ESTAR AQUI
         RealMatrix realCovarianceMatrix = MatrixUtils.createRealMatrix(covarianceMatrix);
-        return new EigenDecomposition(realCovarianceMatrix); // HÁ VALORES DENTRO DA VARIÁVEL QUE SÃO ZERO (FAZER DEBUG)
+        return new EigenDecomposition(realCovarianceMatrix);
     }
 
     public static double[][] calculateEigenfaces(double[][] centeredImages, EigenDecomposition eigenDecomposition) {

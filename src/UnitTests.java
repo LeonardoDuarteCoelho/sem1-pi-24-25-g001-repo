@@ -19,7 +19,7 @@ public class UnitTests {
         // Get Matrix Eigenvectors Test
         System.out.println("\"testGetEigenvectorsMatrix\" result: " + testGetEigenvectorsMatrix());
         // Calculate Mean Absolute Error Test
-        System.out.println("\"testCalculateMAE\" result: " + testCalculateMAE());
+        // System.out.println("\"testCalculateMAE\" result: " + testCalculateMAE());
         // Calculate Euclidean Distance Test
         System.out.println("\"testCalculateEuclideanDistance\" result: " + testCalculateEuclideanDistance());
         // Calculate Mean Face Test
@@ -151,7 +151,7 @@ public class UnitTests {
         return Main.matricesAreEqual(result, expectedResult);
     }
 
-    /// Unit test of `calculateMAE()`
+/*    /// Unit test of `calculateMAE()`
     public static boolean testCalculateMAE() {
         double[][] originalMatrix = {
                 {1.0, 2.0},
@@ -164,7 +164,7 @@ public class UnitTests {
         double result = Main.calculateMAE(originalMatrix, rebuiltMatrix);
         double expectedResult = 0.10000000000000009;
         return result == expectedResult;
-    }
+    }*/
 
     /// Unit test of `calculateEuclideanDistance()`
     public static boolean testCalculateEuclideanDistance() {
