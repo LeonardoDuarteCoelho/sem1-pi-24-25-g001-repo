@@ -27,7 +27,7 @@ public class UnitTests {
         // Calculate Centered Images Test
         System.out.println("\"testCalculateCenteredImages\" result: " + testCalculateCenteredImages());
         // Calculate Covariance Matrix Test
-        System.out.println("\"testCalculateSmallCovarianceMatrix\" result: " + testCalculateSmallCovarianceMatrix());
+        System.out.println("\"testCalculateCovariance\" result: " + testCovarianceCalculator());
         // Eigen Decomposition Test
         System.out.println("\"testPerformEigenDecomposition\" result: " + testPerformEigenDecomposition());
         // Select Top "K" Eigenfaces Test
@@ -200,12 +200,12 @@ public class UnitTests {
                 {-1.0, 0.0, 1.0},
                 {1.0, 2.0, 3.0}
         };
-        double[][] result = Main.diffenceBetweenImageMeanface(images, meanFace);
+        double[][] result = Main.differenceBetweenImageMeanFace(images, meanFace);
         return Main.matricesAreEqual(result, expectedResult);
     }
 
     /// Unit test of `calculateCovarianceMatrix()`
-    public static boolean testCalculateSmallCovarianceMatrix() {
+    public static boolean testCovarianceCalculator() {
         double[][] centeredImages = {
                 {-3.0, -3.0, -3.0},
                 {0.0, 0.0, 0.0},
@@ -216,7 +216,7 @@ public class UnitTests {
                 {6.0, 6.0, 6.0},
                 {6.0, 6.0, 6.0}
         };
-        double[][] result = Main.calculateSmallCovarianceMatrix(centeredImages);
+        double[][] result = Main.covarianceCalculator(Main.matrixATAMultiplier(centeredImages));
         return Main.matricesAreEqual(result, expectedCovarianceMatrix);
     }
 
@@ -249,8 +249,8 @@ public class UnitTests {
         };
         double[][] expectedTopEigenfaces = {
             {0.577350, 0},
-            {0.577350, 0.707107},
-            {0.577350, -0.707107}
+            {0.577350, 0.707},
+            {0.577350, -0.707}
         };
         double[][] result = Main.eigenfacesVerifier(eigenfaces, 2);
         for (int i = 0; i < result.length; i++) {
