@@ -1,0 +1,1 @@
+This Directory will be used in Function 4 to save the generated .csv eigenfaces image matrix (BEFORE NORMALIZATION)

@@ -399,7 +399,7 @@ public class Main {
     }
 
     public static String fileToStringArray(String absolutePath) throws FileNotFoundException {
-        String matrixCSV = func1.Main.csvFileReader(new File(absolutePath));
+        String matrixCSV = readCSVFile(new File(absolutePath));
         String[] matrixCSVArray = matrixCSV.split("\n");
         StringBuilder arrayMatrix = new StringBuilder();
         for (String line : matrixCSVArray) {
@@ -504,8 +504,8 @@ public class Main {
 
 
     public static double[][] matrixATAMultiplier(double[][] matrixA) {
-        double[][] matrixAT= func1.Main.transposeMatrix(matrixA);
-        double[][] matrixMultiplied = func1.Main.multiplyMatrices(matrixAT,matrixA);
+        double[][] matrixAT= transposeMatrix(matrixA);
+        double[][] matrixMultiplied = multiplyMatrices(matrixAT,matrixA);
         return matrixMultiplied;
     }
 
@@ -514,7 +514,7 @@ public class Main {
         EigenDecomposition eigenDecompositionATA = new EigenDecomposition(realMatrixATA);
         double[][] eigenVectorATA = eigenDecompositionATA.getV().getData();
 
-        return func1.Main.multiplyMatrices(matrixA, eigenVectorATA);
+        return multiplyMatrices(matrixA, eigenVectorATA);
     }
 
     public static double[] eigenValueCalculator(double[][] matrixMultipliedATA) {
@@ -898,7 +898,6 @@ public class Main {
 
         // Save the generated image as both JPG and CSV:
         GrayscaleArray.arrayToJPG(grayscaleImage, "Output", "eigenface_" + (eigenfaceIndex + 1) + ".jpg");
-        saveMatrixToCSV(convertMatrixIntToDouble(grayscaleImage), "Output/eigenface_" + (eigenfaceIndex + 1) + ".csv");
     }
 
     public static int[][] vectorToGrayscaleArray(double[] vector, int size) {
@@ -989,17 +988,14 @@ public class Main {
     }
 
     public static double calculateMAE(double[][] originalMatrix, double[][] rebuiltMatrix) {
-        int rows = originalMatrix.length;
-        int columns = originalMatrix[0].length;
-
         double errorMetric = 0.0;
 
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < columns; j++) {
+        for (int i = 0; i < rebuiltMatrix.length; i++) {
+            for (int j = 0; j < rebuiltMatrix[i].length; j++) {
                 errorMetric += Math.abs(originalMatrix[i][j] - rebuiltMatrix[i][j]);
             }
         }
-        return errorMetric / (rows * columns);
+        return errorMetric / (originalMatrix.length * originalMatrix[0].length);
     }
 
 
