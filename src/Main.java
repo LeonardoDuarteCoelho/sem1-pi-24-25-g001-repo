@@ -902,7 +902,6 @@ public class Main {
         return transposedMatrix;
     }
 
-    /// Perform an addition operation between two matrices.
     public static double[][] addMatrices(double[][] matrix1, double[][] matrix2){
         if (checkMatricesDimensions(matrix1, matrix2)) {
             int rows = matrix1.length;
@@ -920,7 +919,6 @@ public class Main {
         }
     }
 
-    /// Perform a subtract operation to one matrix (1º parameter) with another matrix (2º parameter).
     public static double[][] subtractMatrices(double[][] matrix1, double[][] matrix2) {
         if (checkMatricesDimensions(matrix1, matrix2)) {
             int rows = matrix1.length;
@@ -1014,17 +1012,14 @@ public class Main {
         System.out.println();
     }
 
-    /// Checks if two matrices have the same dimensions.
     public static boolean checkMatricesDimensions(double[][] matrix1, double[][] matrix2) {
         return matrix1.length == matrix2.length && matrix1[0].length == matrix2[0].length;
     }
 
-    /// Checks if two vectors have the same dimensions.
     public static boolean checkVectorsDimensions(double[] vector1, double[] vector2) {
         return vector1.length == vector2.length;
     }
 
-    /// Check if both matrices are equal (return true) or not (return false).
     public static boolean matricesAreEqual(double[][] matrix1, double[][] matrix2) {
         if (!checkMatricesDimensions(matrix1, matrix2)) {
             return false;
@@ -1039,7 +1034,6 @@ public class Main {
         return true;
     }
 
-    /// Check if both vectors are equal (return true) or not (return false).
     public static boolean vectorsAreEqual(double[] vector1, double[] vector2) {
         if (!checkVectorsDimensions(vector1, vector2)) {
             return false;
