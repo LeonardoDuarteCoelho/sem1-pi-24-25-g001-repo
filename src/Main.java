@@ -137,7 +137,7 @@ public class Main {
         }
 
         // Convert the 2D array to a RealMatrix:
-        double[][] mainMatrix = convertMatrixIntToDouble(rawMainMatrix); // Verified by the previous class once we join everything this will not be an error.
+        double[][] mainMatrix = convertMatrixIntToDouble(rawMainMatrix);
         RealMatrix realMatrix = MatrixUtils.createRealMatrix(mainMatrix);
 
         // Perform eigen decomposition:

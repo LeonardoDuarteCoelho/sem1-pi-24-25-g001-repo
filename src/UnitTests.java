@@ -4,6 +4,8 @@ import org.apache.commons.math3.linear.RealMatrix;
 
 public class UnitTests {
     public static void main(String[] args) {
+        // Grab Input Test
+        System.out.println("\"testGrabInput\" result: " + testGrabInput());
         // Transpose Matrix Test
         System.out.println("\"testTransposeMatrix\" result: " + testTransposeMatrix());
         // Add Matrices Test
@@ -18,8 +20,10 @@ public class UnitTests {
         System.out.println("\"testGetEigenvaluesMatrix\" result: " + testGetEigenvaluesMatrix());
         // Get Matrix Eigenvectors Test
         System.out.println("\"testGetEigenvectorsMatrix\" result: " + testGetEigenvectorsMatrix());
+        // Get Matrix Eigenfaces Test
+        System.out.println("\"testEigenfacesCalculator\" result: " + testEigenfacesCalculator());
         // Calculate Mean Absolute Error Test
-        // System.out.println("\"testCalculateMAE\" result: " + testCalculateMAE());
+        System.out.println("\"testCalculateMAE\" result: " + testCalculateMAE());
         // Calculate Euclidean Distance Test
         System.out.println("\"testCalculateEuclideanDistance\" result: " + testCalculateEuclideanDistance());
         // Calculate Mean Face Test
@@ -32,6 +36,17 @@ public class UnitTests {
         System.out.println("\"testPerformEigenDecomposition\" result: " + testPerformEigenDecomposition());
         // Select Top "K" Eigenfaces Test
         System.out.println("\"testSelectTopKEigenfaces\" result: " + testSelectTopKEigenfaces());
+    }
+
+
+
+    /// Unit test of `grabInput()`
+    public static boolean testGrabInput() {
+        // Test non-interactive mode
+        String[] args = {"-f", "3", "-k", "5"};
+        String result = Main.grabInput(args, "-f");
+        String expectedResult = "3";
+        return result.equals(expectedResult);
     }
 
     /// Unit test of `tranposeMatrix()`
@@ -151,7 +166,31 @@ public class UnitTests {
         return Main.matricesAreEqual(result, expectedResult);
     }
 
-/*    /// Unit test of `calculateMAE()`
+    /// Unit test of `eigenfacesCalculator()`
+    public static boolean testEigenfacesCalculator() {
+        final double TOLERANCE = 0.01;
+        double[][] eigenvectors = {
+            {1.0, 2.0},
+            {3.0, 4.0},
+            {5.0, 6.0}
+        };
+        double[][] expectedResult = {
+            {0.17, 0.27},
+            {0.51, 0.53},
+            {0.85, 0.80}
+        };
+        double[][] result = Main.eigenfacesCalculator(eigenvectors);
+        for (int i = 0; i < expectedResult.length; i++) { // Validate each eigenvalues.
+            for (int j = 0; j < expectedResult[i].length; j++) {
+                if (Math.abs(result[i][j] - expectedResult[i][j]) > TOLERANCE) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /// Unit test of `calculateMAE()`
     public static boolean testCalculateMAE() {
         double[][] originalMatrix = {
                 {1.0, 2.0},
@@ -164,7 +203,7 @@ public class UnitTests {
         double result = Main.calculateMAE(originalMatrix, rebuiltMatrix);
         double expectedResult = 0.10000000000000009;
         return result == expectedResult;
-    }*/
+    }
 
     /// Unit test of `calculateEuclideanDistance()`
     public static boolean testCalculateEuclideanDistance() {
