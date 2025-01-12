@@ -493,7 +493,6 @@ public class Main {
     public static double[][] eigenfacesCalculator(double[][] eigenvectors) {
         int numberPixels = eigenvectors.length;    // Rows
         int numberImages = eigenvectors[0].length; // Columns
-
         double[][] normalizedEigenvectors = new double[numberPixels][numberImages];
 
         for (int i = 0; i < numberImages; i++) {
@@ -788,8 +787,6 @@ public class Main {
 
     public static double[][] calculateEigenfaces(double[][] centeredImages, EigenDecomposition eigenDecomposition) {
         double[] eigenvalues = eigenDecomposition.getRealEigenvalues();
-        RealMatrix eigenvectors = eigenDecomposition.getV();
-
         int numImages = centeredImages[0].length;
         int numPixels = centeredImages.length;
 
